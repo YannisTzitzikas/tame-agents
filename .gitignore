@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# nuXmv download (licence: non-commercial/academic, not redistributed) and generated models
+poc/tools/
+poc/poc/out/smv/
+
+# LaTeX build artefacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+
+# Slides build artefacts
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.vrb
+slides/*.synctex.gz
+
+# Java port build output
+poc/java/target/
+poc/java/out/
+
+# Not published: private notes, the paper and the slides (kept locally only)
+2grigoris.txt
+paper/
+slides/

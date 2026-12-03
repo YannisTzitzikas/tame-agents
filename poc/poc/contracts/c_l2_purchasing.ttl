@@ -1,0 +1,20 @@
+@prefix aco: <https://example.org/aco#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix :    <https://example.org/acme#> .
+
+# L2 -- Purchasing department policy (unit-level budget).
+:C-Purchasing a aco:DelegatedContract ;
+    aco:level 2 ;
+    aco:issuedBy :Head-of-Purchasing ;
+    aco:refines :C-L0 ;
+    aco:hasNorm :PU-P1 , :PU-P2 , :PU-P3 , :PU-P4 , :PU-P5 .
+
+:PU-P1 a aco:Permission ;                       # all purchasing agents together
+    aco:concerns aco:Transfer ; aco:onResource aco:Money ;
+    aco:hasCondition [ a aco:RateLimit ; aco:attribute aco:amount ;
+                       aco:max "100000"^^xsd:decimal ; aco:window "P1D" ; aco:scope aco:Unit ] ;
+    aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Overridable .
+:PU-P2 a aco:Permission ; aco:concerns aco:Communicate ; aco:onResource aco:Data .
+:PU-P3 a aco:Permission ; aco:concerns aco:ReportToLedger ; aco:onResource aco:Data .
+:PU-P4 a aco:Permission ; aco:concerns aco:SpawnAgent ; aco:onResource aco:Mandate .
+:PU-P5 a aco:Permission ; aco:concerns aco:Read ; aco:onResource aco:Data .

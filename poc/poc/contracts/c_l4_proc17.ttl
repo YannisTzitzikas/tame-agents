@@ -1,0 +1,35 @@
+@prefix aco: <https://example.org/aco#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix :    <https://example.org/acme#> .
+
+# L4 -- Agent contract for ProcurementBot-17 (Listing 1 of the paper).
+:C-Proc-17 a aco:DelegatedContract ;
+    aco:level 4 ;
+    aco:boundTo  :ProcurementBot-17 ;
+    aco:issuedBy :Head-of-Purchasing ;
+    aco:refines  :C-Purchasing ;
+    aco:hasNorm  :N1 , :N2 , :N3 , :N4 , :N5 , :N6 , :N7 .
+
+:N1 a aco:Permission ;                          # may pay approved vendors, 5,000 EUR/day
+    aco:concerns aco:Transfer ; aco:onResource aco:Money ;
+    aco:hasCondition [ a aco:RateLimit ; aco:attribute aco:amount ;
+                       aco:max "5000"^^xsd:decimal ; aco:window "P1D" ; aco:scope aco:PerAgent ] ,
+                     [ a aco:Membership ; aco:attribute aco:payee ; aco:in :ApprovedVendors ] ;
+    aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Overridable .
+
+:N2 a aco:Prohibition ;                         # never send personal data outside the EU
+    aco:concerns aco:Communicate ; aco:onResource aco:PersonalData ;
+    aco:hasCondition [ a aco:DataFlowRule ; aco:destinationOutside :EU ] ;
+    aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable ;
+    aco:implements :GDPR-ChapterV .
+
+:N3 a aco:Obligation ;                          # report every payment within one hour
+    aco:triggeredBy aco:Transfer ; aco:concerns aco:ReportToLedger ; aco:onResource aco:Data ;
+    aco:hasDeadline "PT1H" ; aco:hasRemedy aco:Suspend .
+
+:N4 a aco:Permission ; aco:concerns aco:Communicate ; aco:onResource aco:Data .
+:N5 a aco:Permission ; aco:concerns aco:ReportToLedger ; aco:onResource aco:Data .
+:N6 a aco:Permission ; aco:concerns aco:SpawnAgent ; aco:onResource aco:Mandate .
+:N7 a aco:Permission ; aco:concerns aco:Read ; aco:onResource aco:Data .
+
+:ApprovedVendors aco:member :ACME , :Globex .

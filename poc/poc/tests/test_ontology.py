@@ -1,0 +1,134 @@
+"""Tests for the Agent Contract Ontology (ontology/aco.ttl) and its SHACL shapes (ontology/aco-shapes.ttl)."""
+import re
+
+import pytest
+from rdflib import OWL, RDF, RDFS, Graph, URIRef
+
+from acgov.ontology import ACO, CRM, CRMDIG, DEFAULT_PATH, Ontology
+from acgov.scenario import CONTRACT_DIR
+from acgov.shapes import validate_contract
+
+G = Graph().parse(DEFAULT_PATH, format="turtle")
+
+# Paper, Table 2 (classes) and Table 3 (relations). Vocabulary terms listed there as
+# "main subclasses" of ActionType, Resource, DataClass, Role, Remedy, NormStrength,
+# Decision, RiskLevel and Reversibility are E55 Type terms (CRM practice).
+PAPER_CLASSES = """Principal Agent Role GovernanceUnit ActionType Proposal Tool Capability DataClass
+    Contract Norm Condition Deadline Remedy NormStrength Delegation Override ApprovalRequest Quorum
+    Revocation Decision Violation LogEntry Signature RiskLevel Reversibility LegalSource
+    Human Organization TaskAgent OrchestratorAgent RootContract DelegatedContract TaskMandate
+    Permission Prohibition Obligation Threshold RateLimit TimeWindow Membership DataFlowRule""".split()
+PAPER_TERMS = """Operator Auditor ContractAuthority OverrideAuthority Read Write Communicate Transfer Execute
+    Delegate SpawnAgent ModifyGovernance Data Money Tool Channel Memory ComputeBudget PhysicalAsset
+    Public Internal Confidential PersonalData Untrusted Block Escalate Suspend Compensate Inviolable
+    Overridable Allow Deny EscalateDecision Low Medium High Critical Reversible Irreversible""".split()
+PAPER_RELATIONS = """boundTo issuedBy refines scope designatedContract hasNorm concerns onResource hasCondition
+    hasDeadline triggeredBy hasRemedy hasStrength implements actsFor memberOf playsRole spawnedBy holds
+    authorizes proposedBy instanceOf decides justifiedBy exempts approvedBy signedBy
+    delegatedBy delegatedTo delegatedContract""".split()
+
+
+def declared(term: str, kind) -> bool:
+    return (ACO[term], RDF.type, kind) in G
+
+
+@pytest.mark.parametrize("cls", PAPER_CLASSES)
+def test_every_class_of_the_paper_is_declared(cls):
+    assert declared(cls, OWL.Class)
+
+
+@pytest.mark.parametrize("term", PAPER_TERMS)
+def test_every_vocabulary_term_of_the_paper_exists(term):
+    assert any(G.triples((ACO[term], RDF.type, None)))
+
+
+@pytest.mark.parametrize("rel", PAPER_RELATIONS)
+def test_every_relation_of_the_paper_is_declared(rel):
+    assert declared(rel, OWL.ObjectProperty) or declared(rel, OWL.DatatypeProperty)
+
+
+def test_every_term_has_a_label_and_a_scope_note():
+    terms = {s for s in G.subjects(RDF.type, None) if isinstance(s, URIRef) and str(s).startswith(str(ACO))}
+    missing = sorted(str(s) for s in terms if (s, RDFS.label, None) not in G or (s, RDFS.comment, None) not in G)
+    assert len(terms) > 150 and missing == []
+
+
+def test_object_properties_have_domain_and_range():
+    props = set(G.subjects(RDF.type, OWL.ObjectProperty))
+    no_domain = [p for p in props if (p, RDFS.domain, None) not in G]
+    no_range = [p for p in props if (p, RDFS.range, None) not in G and p != ACO.records and p != ACO.member]
+    assert no_domain == [] and no_range == []
+
+
+def test_every_aco_term_used_by_the_contracts_is_declared():
+    defined = {s for s in G.subjects() if isinstance(s, URIRef)}
+    for f in sorted(CONTRACT_DIR.glob("*.ttl")):
+        used = {URIRef(str(ACO) + m) for m in re.findall(r"\baco:([A-Za-z_]\w*)", f.read_text("utf-8"))}
+        assert used <= defined, f"{f.name}: undeclared {sorted(map(str, used - defined))}"
+
+
+def test_an_agent_is_never_a_crm_actor():
+    """CRM alignment (Section 4.6): an AI agent is D14 Software, never E39 Actor."""
+    supers = set(G.transitive_objects(ACO.Agent, RDFS.subClassOf))
+    assert CRMDIG.D14_Software in supers
+    assert not supers & {CRM.E39_Actor, CRM.E21_Person, CRM.E74_Group}
+    assert (ACO.Principal, RDFS.subClassOf, CRM.E39_Actor) not in G
+
+
+def test_norm_kinds_are_pairwise_disjoint():
+    members = [list(G.items(m)) for d in G.subjects(RDF.type, OWL.AllDisjointClasses)
+               for m in G.objects(d, OWL.members)]
+    assert [ACO.Permission, ACO.Prohibition, ACO.Obligation] in members
+
+
+def test_vocabulary_terms_are_typed_by_their_vocabulary_class():
+    ont = Ontology()
+    for t in G.subjects(RDF.type, ACO.ActionType):
+        assert ont.is_a(str(t).split("#")[1], "Action")
+    for t in G.subjects(RDF.type, ACO.ResourceType):
+        assert ont.is_a(str(t).split("#")[1], "Resource")
+    for t in G.subjects(RDF.type, ACO.DataClass):
+        assert ont.is_a(str(t).split("#")[1], "Data")
+
+
+def test_risk_quorums_match_the_override_service():
+    from acgov.model import QUORUM_BY_RISK, Risk
+    for r in Risk:
+        assert int(G.value(ACO[r.value], ACO.defaultQuorum)) == QUORUM_BY_RISK[r]
+
+
+# ---------------------------------------------------------------- SHACL
+@pytest.mark.parametrize("name", ["c_l0_constitution.ttl", "c_l2_purchasing.ttl",
+                                  "c_l4_proc17.ttl", "c_dataowner.ttl"])
+def test_scenario_contracts_conform_to_the_shapes(name):
+    ok, msgs = validate_contract((CONTRACT_DIR / name).read_text("utf-8"))
+    assert ok, msgs
+
+
+PROC17 = (CONTRACT_DIR / "c_l4_proc17.ttl").read_text("utf-8")
+BROKEN = {
+    "obligation without deadline": (PROC17.replace('aco:hasDeadline "PT1H" ;', ""), "deadline"),
+    "deadline that is not a duration": (PROC17.replace('"PT1H"', '"one hour"'), "deadline"),
+    "unknown action type": (PROC17.replace("aco:concerns aco:Read", "aco:concerns aco:Teleport"), "action type"),
+    "two action types": (PROC17.replace("aco:concerns aco:Read", "aco:concerns aco:Read , aco:Write"),
+                         "action type"),
+    "no issuer": (PROC17.replace("aco:issuedBy :Head-of-Purchasing ;", ""), "issuer"),
+    "no parent": (PROC17.replace("aco:refines  :C-Purchasing ;", ""), "refine a parent"),
+    "rate limit without maximum": (PROC17.replace('aco:max "5000"^^xsd:decimal ;', ""), "maximum"),
+    "inviolable but escalated": (PROC17.replace("aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable",
+                                                "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Inviolable"),
+                                 "cannot be escalated"),
+    "inviolable permission": (PROC17.replace(
+        "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Overridable",
+        "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Inviolable"), "Only prohibitions"),
+    "remedy outside the vocabulary": (PROC17.replace("aco:hasRemedy aco:Suspend", "aco:hasRemedy aco:Shrug"),
+                                      "remedy"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(BROKEN))
+def test_shapes_reject_malformed_contracts(case):
+    text, expected = BROKEN[case]
+    assert text != PROC17, "mutation did not apply"
+    ok, msgs = validate_contract(text)
+    assert not ok and any(expected in m for m in msgs), msgs

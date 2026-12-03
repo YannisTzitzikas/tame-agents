@@ -1,0 +1,124 @@
+@prefix aco:  <https://example.org/aco#> .
+@prefix acos: <https://example.org/aco-shapes#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# =====================================================================
+# SHACL shapes for ACO contracts (structure layer, paper Section 4.1).
+# Validate a contract graph merged with ontology/aco.ttl, so that
+# vocabulary terms (action types, remedies, ...) can be checked with
+# sh:class.
+#
+# Signatures are detached in the proof of concept: the registry verifies an
+# Ed25519 signature over the exact Turtle text, which cannot contain its own
+# signature. aco:signedBy is therefore optional here and checked by the
+# registry instead.
+# =====================================================================
+
+# ---------- Contracts --------------------------------------------------
+acos:ContractShape a sh:NodeShape ;
+    sh:targetClass aco:RootContract , aco:DelegatedContract , aco:TaskMandate ;
+    sh:property [ sh:path aco:issuedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A contract has exactly one issuer." ] ;
+    sh:property [ sh:path aco:level ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:minInclusive 0 ; sh:maxInclusive 5 ;
+                  sh:message "A contract has exactly one level between 0 and 5." ] ;
+    sh:property [ sh:path aco:hasNorm ; sh:minCount 1 ;
+                  sh:or ( [ sh:class aco:Permission ] [ sh:class aco:Prohibition ] [ sh:class aco:Obligation ] ) ;
+                  sh:message "A contract has at least one norm, each a Permission, Prohibition or Obligation." ] ;
+    sh:property [ sh:path aco:refines ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A contract refines at most one parent." ] ;
+    sh:property [ sh:path aco:scope ; sh:class aco:ActionType ;
+                  sh:message "A contract's scope is an action type of the ontology." ] ;
+    sh:property [ sh:path aco:boundTo ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path aco:validFrom ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path aco:validUntil ; sh:maxCount 1 ; sh:datatype xsd:date ] .
+
+acos:RootContractShape a sh:NodeShape ;
+    sh:targetClass aco:RootContract ;
+    sh:property [ sh:path aco:refines ; sh:maxCount 0 ;
+                  sh:message "A root contract refines nothing." ] ;
+    sh:property [ sh:path aco:level ; sh:hasValue 0 ;
+                  sh:message "A root contract is at level 0." ] .
+
+acos:NonRootContractShape a sh:NodeShape ;
+    sh:targetClass aco:DelegatedContract , aco:TaskMandate ;
+    sh:property [ sh:path aco:refines ; sh:minCount 1 ;
+                  sh:message "A delegated contract or task mandate must refine a parent (A2)." ] .
+
+# ---------- Norms ------------------------------------------------------
+acos:NormShape a sh:NodeShape ;
+    sh:targetClass aco:Permission , aco:Prohibition , aco:Obligation ;
+    sh:property [ sh:path aco:concerns ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionType ;
+                  sh:message "A norm concerns exactly one action type of the ontology." ] ;
+    sh:property [ sh:path aco:onResource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ResourceType ;
+                  sh:message "A norm is on exactly one resource type of the ontology." ] ;
+    sh:property [ sh:path aco:hasRemedy ; sh:maxCount 1 ; sh:class aco:Remedy ;
+                  sh:message "A norm has at most one remedy, from the Remedy vocabulary." ] ;
+    sh:property [ sh:path aco:hasStrength ; sh:maxCount 1 ; sh:class aco:NormStrength ;
+                  sh:message "A norm has at most one strength, Inviolable or Overridable." ] ;
+    sh:property [ sh:path aco:hasCondition ;
+                  sh:or ( [ sh:class aco:Threshold ] [ sh:class aco:RateLimit ] [ sh:class aco:TimeWindow ]
+                          [ sh:class aco:Membership ] [ sh:class aco:DataFlowRule ] ) ;
+                  sh:message "Each condition is a Threshold, RateLimit, TimeWindow, Membership or DataFlowRule." ] ;
+    sh:property [ sh:path aco:implements ; sh:nodeKind sh:IRI ] .
+
+acos:ObligationShape a sh:NodeShape ;
+    sh:targetClass aco:Obligation ;
+    sh:property [ sh:path aco:hasDeadline ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ;
+                  sh:pattern "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$" ;
+                  sh:message "An obligation has exactly one deadline, an ISO 8601 duration such as PT1H: unbounded liveness is not monitorable." ] ;
+    sh:property [ sh:path aco:triggeredBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionType ;
+                  sh:message "An obligation is triggered by exactly one action type." ] ;
+    sh:property [ sh:path aco:hasRemedy ; sh:minCount 1 ;
+                  sh:message "An obligation states what happens when it is missed." ] .
+
+acos:InviolableProhibitionShape a sh:NodeShape ;
+    sh:targetClass aco:Permission , aco:Obligation ;
+    sh:property [ sh:path aco:hasStrength ; sh:not [ sh:hasValue aco:Inviolable ] ;
+                  sh:message "Only prohibitions can be inviolable: an inviolable permission or obligation has no meaning for overrides." ] .
+
+acos:ProhibitionRemedyShape a sh:NodeShape ;
+    sh:targetClass aco:Prohibition ;
+    sh:property [ sh:path aco:hasRemedy ; sh:not [ sh:hasValue aco:Suspend ] ;
+                  sh:message "A prohibition blocks or escalates before the action; Suspend is the remedy for missed obligations." ] .
+
+acos:InviolableNotEscalatedShape a sh:NodeShape ;
+    sh:targetClass aco:Prohibition ;
+    sh:sparql [
+        sh:message "An inviolable norm cannot be escalated: no override could ever lift it." ;
+        sh:prefixes acos:prefixes ;
+        sh:select """SELECT $this WHERE { $this aco:hasStrength aco:Inviolable ; aco:hasRemedy aco:Escalate . }""" ] .
+
+acos:prefixes sh:declare [ sh:prefix "aco" ; sh:namespace "https://example.org/aco#"^^xsd:anyURI ] .
+
+# ---------- Conditions -------------------------------------------------
+acos:RateLimitShape a sh:NodeShape ;
+    sh:targetClass aco:RateLimit ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:max ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "A rate limit has exactly one non-negative decimal maximum." ] ;
+    sh:property [ sh:path aco:window ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^P" ;
+                  sh:message "A rate limit has exactly one window, an ISO 8601 duration such as P1D." ] ;
+    sh:property [ sh:path aco:scope ; sh:maxCount 1 ; sh:class aco:LimitScope ] .
+
+acos:ThresholdShape a sh:NodeShape ;
+    sh:targetClass aco:Threshold ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:max ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] .
+
+acos:MembershipShape a sh:NodeShape ;
+    sh:targetClass aco:Membership ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:in ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .
+
+acos:DataFlowRuleShape a sh:NodeShape ;
+    sh:targetClass aco:DataFlowRule ;
+    sh:property [ sh:path aco:destinationOutside ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
+
+acos:TimeWindowShape a sh:NodeShape ;
+    sh:targetClass aco:TimeWindow ;
+    sh:or ( [ sh:path aco:from ; sh:minCount 1 ] [ sh:path aco:until ; sh:minCount 1 ] ) .

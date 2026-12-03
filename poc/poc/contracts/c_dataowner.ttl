@@ -1,0 +1,18 @@
+@prefix aco: <https://example.org/aco#> .
+@prefix :    <https://example.org/acme#> .
+
+# Second authority: the data owner. Judges only Communicate actions (scope).
+:C-DataOwner a aco:DelegatedContract ;
+    aco:level 1 ;
+    aco:boundTo  :ProcurementBot-17 ;
+    aco:issuedBy :Data-Protection-Officer ;
+    aco:refines  :C-L0 ;
+    aco:scope    aco:Communicate ;
+    aco:hasNorm  :D1 , :D2 .
+
+:D1 a aco:Permission ; aco:concerns aco:Communicate ; aco:onResource aco:Data .
+:D2 a aco:Prohibition ;
+    aco:concerns aco:Communicate ; aco:onResource aco:PersonalData ;
+    aco:hasCondition [ a aco:DataFlowRule ; aco:destinationOutside :EU ] ;
+    aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable ;
+    aco:implements :GDPR-ChapterV .

@@ -1,0 +1,102 @@
+HOW TO RUN THE CODE (Windows PowerShell)
+========================================
+
+All paths below are relative to the root folder of this repository
+(agent-governance). Use the Python of the project's virtual environment
+(poc\.venv, Python 3.14): the system "python" is 3.8 and too old.
+
+
+0. ONE-TIME SETUP (only if poc\.venv does not exist yet)
+--------------------------------------------------------
+
+    cd poc
+    py -3.14 -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
+    cd ..
+
+
+1. THE PROOF OF CONCEPT (Python, folder poc\poc)
+------------------------------------------------
+
+Everything runs from poc\poc (note the double nesting):
+
+    cd poc\poc
+
+Walkthrough demo (7 sections, depth-4 model check, about 10 s):
+
+    ..\.venv\Scripts\python.exe demo.py
+
+Deeper model check, depth 5 (131,317 states, about 30 s or more):
+
+    ..\.venv\Scripts\python.exe demo.py --depth 5
+
+Tests, fast suite without nuXmv (186 tests, about 35 s):
+
+    ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
+
+Tests, full suite with nuXmv (194 tests, about 4.5 min):
+
+    ..\.venv\Scripts\python.exe -m pytest -q
+
+Unbounded proof of the safety invariants I1-I6 with nuXmv, plus every
+deliberately broken monitor (mutant); about 4.5 min, needs WSL and the
+nuXmv binary in poc\tools:
+
+    ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all
+
+Value of verification (how often each mutant is visible):
+
+    ..\.venv\Scripts\python.exe value_of_verification.py
+
+Outputs of demo.py are written to poc\poc\out (audit_log.json,
+audit_log_crm.ttl).
+
+
+2. GOVBENCH (folder govbench)
+-----------------------------
+
+From the repository root:
+
+    cd govbench
+    ..\poc\.venv\Scripts\python.exe -m govbench
+    ..\poc\.venv\Scripts\python.exe -m pytest -q tests
+
+Expected: the reference system stops all 31 attacks; it blocks two
+legitimate tasks (B14, B17).
+
+
+3. JAVA PORT (folder poc\java; needs JDK 21+ and Maven)
+-------------------------------------------------------
+
+    cd poc\java
+    mvn -q test                                   # 60 tests, about 40 s
+    mvn -q compile exec:java                      # demo
+    mvn -q compile exec:java "-Dexec.args=--depth 5"
+
+
+4. LEAN PROOF OF PROPOSITION 1 (folder poc\lean, run inside WSL)
+---------------------------------------------------------------
+
+    ~/.elan/bin/lean Prop1.lean
+
+From a Windows console (cmd or PowerShell), WSL can run it directly:
+
+    cd poc\lean
+    wsl ~/.elan/bin/lean Prop1.lean
+
+Expected output (no "sorry", no errors):
+
+    'ACGov.proposition1' depends on axioms: [propext]
+    'ACGov.h1_is_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+5. THE PAPER (folder paper)
+---------------------------
+
+    cd paper
+    pdflatex main
+    bibtex main
+    pdflatex main
+    pdflatex main
+
+Close any PDF viewer that has main.pdf open before building.

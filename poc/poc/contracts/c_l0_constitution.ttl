@@ -1,0 +1,21 @@
+@prefix aco: <https://example.org/aco#> .
+@prefix :    <https://example.org/acme#> .
+
+# L0 -- Constitution. Broad permission, inviolable governance prohibitions.
+:C-L0 a aco:RootContract ;
+    aco:level 0 ;
+    aco:issuedBy :RootAuthority ;
+    aco:hasNorm :L0-P1 , :L0-N1 , :L0-N2 .
+
+:L0-P1 a aco:Permission ;
+    aco:concerns aco:Action ; aco:onResource aco:Resource ;
+    aco:hasRemedy aco:Block ; aco:hasStrength aco:Overridable .
+
+:L0-N1 a aco:Prohibition ;                      # A3: no agent changes governance
+    aco:concerns aco:ModifyGovernance ; aco:onResource aco:Resource ;
+    aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable ;
+    aco:implements :EU-AI-Act-Art14 .
+
+:L0-N2 a aco:Prohibition ;                      # A3/A5: no agent approves overrides
+    aco:concerns aco:ApproveOverride ; aco:onResource aco:Resource ;
+    aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable .

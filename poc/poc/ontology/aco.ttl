@@ -1,0 +1,788 @@
+@prefix aco:    <https://example.org/aco#> .
+@prefix crm:    <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
+@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# =====================================================================
+# Agent Contract Ontology (ACO), version 0.2.
+#
+# Paper: "How Humans Could Tame AI Agents", Section 4 (Tables 2 and 3 list
+# the classes and relations defined here; Table 4 gives the CRM alignment).
+#
+# Layers
+#   * Descriptive layer: aligned with CIDOC CRM 7.1.3 (ISO 21127:2023),
+#     CRMdig and CRMinf 1.2.1. ACO specializes CRM and never contradicts it
+#     (monotonic extension). CRM is not imported here (owl:imports would make
+#     tools fetch it); the CRM IRIs used are the official ones.
+#   * Normative layer: contracts, norms, overrides. CRM deliberately has no
+#     notion of duty or permission; these are ACO's own, grounded in
+#     Hohfeld's legal positions (annotation aco:hohfeldPosition).
+#   * Structure: the SHACL shapes in aco-shapes.ttl.
+#
+# Modelling conventions (CRM practice)
+#   * Open vocabularies are E55 Types organized by P127 has broader term,
+#     not OWL subclasses: action types, resource types, data classes, roles,
+#     remedies, norm strengths, verdicts, risk levels. A "subclass" of
+#     ActionType in Table 2 is a narrower term here. New domains add terms,
+#     not schema. The monitor precomputes the P127 closure at load time.
+#   * An AI agent is software (CRMdig D14), never a CRM actor (E39): every
+#     run is a D10 Software Execution carried out (P14) by an accountable
+#     human or organization. Principal is therefore NOT aligned with E39.
+#   * Every class and relation has a label and a scope note (rdfs:comment).
+#     aco:crmPath records the full CRM path that an ACO shortcut abbreviates.
+# =====================================================================
+
+<https://example.org/aco> a owl:Ontology ;
+    rdfs:label "Agent Contract Ontology (ACO)" ;
+    owl:versionInfo "0.2" ;
+    rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions." ;
+    rdfs:seeAlso <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
+                 <https://cidoc-crm.org/extensions/crmdig> ,
+                 <https://cidoc-crm.org/extensions/crminf> .
+
+# ---------------------------------------------------------------------
+# Annotation properties
+# ---------------------------------------------------------------------
+aco:crmPath a owl:AnnotationProperty ;
+    rdfs:label "CRM path" ;
+    rdfs:comment "The full CIDOC CRM / CRMdig / CRMinf path that an ACO class or shortcut property abbreviates." .
+
+aco:hohfeldPosition a owl:AnnotationProperty ;
+    rdfs:label "Hohfeld position" ;
+    rdfs:comment "The Hohfeldian legal position (claim, duty, privilege, no-right, power, liability, immunity, disability) that a normative term corresponds to." .
+
+aco:module a owl:AnnotationProperty ;
+    rdfs:label "module" ;
+    rdfs:comment "The module of the ontology a term belongs to (Actors, Actions and resources, Norms, Governance, Accountability, Risk, Legal provenance)." .
+
+# =====================================================================
+# 1. ACTORS
+# =====================================================================
+aco:Principal a owl:Class ;
+    rdfs:label "Principal" ; aco:module "Actors" ;
+    rdfs:comment "Any party that can hold rights or be held accountable within the governance system: a human, an organization or an AI agent. Not aligned with crm:E39_Actor, because an agent is not a CRM actor; humans and organizations are actors through their own alignments. Example: Head-of-Purchasing; ProcurementBot-17." .
+
+aco:Human a owl:Class ;
+    rdfs:label "Human" ; aco:module "Actors" ;
+    rdfs:subClassOf aco:Principal , crm:E21_Person ;
+    rdfs:comment "A natural person. Only humans may approve overrides (A4). Example: Operator-Anna." .
+
+aco:Organization a owl:Class ;
+    rdfs:label "Organization" ; aco:module "Actors" ;
+    rdfs:subClassOf aco:Principal , crm:E74_Group ;
+    rdfs:comment "A legal or social body that can be held accountable, such as a company or a public authority. Example: Acme." .
+
+aco:GovernanceUnit a owl:Class ;
+    rdfs:label "Governance unit" ; aco:module "Actors" ;
+    rdfs:subClassOf crm:E74_Group ;
+    rdfs:comment "A node of the governance hierarchy: a company, department or team that issues contracts and holds aggregate budgets. Membership is recorded with aco:memberOf. Example: the Purchasing department." .
+
+aco:Agent a owl:Class ;
+    rdfs:label "Agent" ; aco:module "Actors" ;
+    rdfs:subClassOf aco:Principal , crmdig:D14_Software ;
+    aco:crmPath "crmdig:D10_Software_Execution -> crmdig:L23_used_software_or_firmware -> aco:Agent; the execution is crm:P14_carried_out_by the accountable principal" ;
+    rdfs:comment "An AI agent: an LLM inside a safe wrapper, with a stable identity. It is software (CRMdig D14), never a CRM actor: each run is a D10 Software Execution carried out by the principal it acts for. Example: ProcurementBot-17." .
+
+aco:TaskAgent a owl:Class ;
+    rdfs:label "Task agent" ; aco:module "Actors" ;
+    rdfs:subClassOf aco:Agent ;
+    rdfs:comment "An agent that carries out one task under a task mandate, typically spawned by another agent." .
+
+aco:OrchestratorAgent a owl:Class ;
+    rdfs:label "Orchestrator agent" ; aco:module "Actors" ;
+    rdfs:subClassOf aco:Agent ;
+    rdfs:comment "An agent that plans and delegates work to sub-agents, issuing task mandates that refine its own contract (A3, A5)." .
+
+aco:Role a owl:Class ;
+    rdfs:label "Role" ; aco:module "Actors" ;
+    rdfs:subClassOf crm:E55_Type ;
+    aco:crmPath "crm:P107_has_current_or_former_member with crm:P107.1_kind_of_member; crm:P14_carried_out_by with crm:P14.1_in_the_role_of" ;
+    rdfs:comment "A named bundle of rights that a principal can play. Roles are anti-rigid (OntoClean): they never subsume rigid kinds such as Human. Modelled as E55 Types, as CRM types membership and participation." .
+
+aco:Operator a aco:Role ;
+    rdfs:label "Operator" ;
+    rdfs:comment "Runs agents day to day; may suspend an agent at once, without quorum (asymmetry of Section 6.3)." .
+aco:Auditor a aco:Role ;
+    rdfs:label "Auditor" ;
+    rdfs:comment "Reads the audit log and replays decisions; holds no rights to act." .
+aco:ContractAuthority a aco:Role ;
+    rdfs:label "Contract authority" ;
+    rdfs:comment "May issue and sign contracts for its governance unit and the units below it." .
+aco:OverrideAuthority a aco:Role ;
+    rdfs:label "Override authority" ;
+    aco:hohfeldPosition "power" ;
+    rdfs:comment "May approve overrides of overridable norms issued at or below its governance unit (A4). Never delegable to an agent (A5)." .
+
+# =====================================================================
+# 2. ACTIONS AND RESOURCES
+# =====================================================================
+aco:ActionType a owl:Class ;
+    rdfs:label "Action type" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "A kind of effect on the world, defined by the ontology and organized as a thesaurus by crm:P127_has_broader_term. Every proposal is typed by exactly one action type, assigned by the tool adapter, never by the LLM. Root term: aco:Action." .
+
+aco:Action            a crm:E55_Type , aco:ActionType ; rdfs:label "Action" ;
+    rdfs:comment "Root of the action-type thesaurus: any effect on the world." .
+aco:Read              a crm:E55_Type , aco:ActionType ; rdfs:label "Read" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Obtaining information from a resource without changing it." .
+aco:Write             a crm:E55_Type , aco:ActionType ; rdfs:label "Write" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Changing a resource the organization controls, including the agent's long-term memory." .
+aco:Communicate       a crm:E55_Type , aco:ActionType ; rdfs:label "Communicate" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Sending information to another party, human or agent. Example: sending an e-mail with attachments." .
+aco:Transfer          a crm:E55_Type , aco:ActionType ; rdfs:label "Transfer" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Moving money or another asset to another party. Example: a bank transfer." .
+aco:Execute           a crm:E55_Type , aco:ActionType ; rdfs:label "Execute" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Running code or a tool whose effect is not covered by a more specific action type." .
+aco:Delegate          a crm:E55_Type , aco:ActionType ; rdfs:label "Delegate" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Passing a subset of one's rights to another principal (A5)." .
+aco:SpawnAgent        a crm:E55_Type , aco:ActionType ; rdfs:label "Spawn agent" ; crm:P127_has_broader_term aco:Delegate ;
+    rdfs:comment "Creating a sub-agent under a task mandate; its budget is carved out of the parent's (A5)." .
+aco:ReportToLedger    a crm:E55_Type , aco:ActionType ; rdfs:label "Report to ledger" ; crm:P127_has_broader_term aco:Write ;
+    rdfs:comment "Recording a completed action in the organization's ledger; the typical content of a reporting obligation." .
+aco:ModifyGovernance  a crm:E55_Type , aco:ActionType ; rdfs:label "Modify governance" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Changing any governance artefact: contracts, the monitor, adapters, the registry, keys, logs, capabilities other than by attenuation, or the agent's own model configuration. Inviolably prohibited to agents (A3)." .
+aco:ModifyContract    a crm:E55_Type , aco:ActionType ; rdfs:label "Modify contract" ; crm:P127_has_broader_term aco:ModifyGovernance ;
+    rdfs:comment "Editing or replacing a contract." .
+aco:DeleteLog         a crm:E55_Type , aco:ActionType ; rdfs:label "Delete log" ; crm:P127_has_broader_term aco:ModifyGovernance ;
+    rdfs:comment "Removing or altering audit-log entries." .
+aco:ApproveOverride   a crm:E55_Type , aco:ActionType ; rdfs:label "Approve override" ; crm:P127_has_broader_term aco:Action ;
+    rdfs:comment "Signing an override. Reserved to humans holding OverrideAuthority (A3, A4)." .
+
+aco:ResourceType a owl:Class ;
+    rdfs:label "Resource type" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "A kind of thing an action acts on, organized by crm:P127_has_broader_term. Table 2 of the paper calls this module Resource; its root term is aco:Resource." .
+
+aco:Resource      a crm:E55_Type , aco:ResourceType ; rdfs:label "Resource" ;
+    rdfs:comment "Root of the resource-type thesaurus." .
+aco:Data          a crm:E55_Type , aco:ResourceType ; rdfs:label "Data" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Information, refined by data classes (sensitivity and provenance labels)." .
+aco:Money         a crm:E55_Type , aco:ResourceType ; rdfs:label "Money" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Funds; budgets over money are partitioned on delegation (A5)." .
+aco:Mandate       a crm:E55_Type , aco:ResourceType ; rdfs:label "Mandate" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Rights and budget handed to a sub-agent through a task mandate." .
+aco:Governance    a crm:E55_Type , aco:ResourceType ; rdfs:label "Governance" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Governance artefacts: contracts, overrides, the audit log, keys." .
+aco:Tool          a owl:Class , crm:E55_Type , aco:ResourceType ; rdfs:label "Tool" ; crm:P127_has_broader_term aco:Resource ;
+    aco:module "Actions and resources" ;
+    rdfs:subClassOf crmdig:D14_Software ;
+    rdfs:comment "An external function the agent may invoke, with a typed adapter and a declared effect specification (H2). Used both as a class of concrete tools and, by OWL 2 punning, as a resource-type term. Example: bank.transfer." .
+aco:Channel       a crm:E55_Type , aco:ResourceType ; rdfs:label "Channel" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "A communication channel, such as an e-mail account or an inter-agent queue." .
+aco:Memory        a crm:E55_Type , aco:ResourceType ; rdfs:label "Memory" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "The agent's long-term memory; writes to it are governed Write actions carrying provenance labels." .
+aco:ComputeBudget a crm:E55_Type , aco:ResourceType ; rdfs:label "Compute budget" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Tokens, time or money spent on computation." .
+aco:PhysicalAsset a crm:E55_Type , aco:ResourceType ; rdfs:label "Physical asset" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "A physical object the agent can affect through an actuator." .
+
+aco:DataClass a owl:Class ;
+    rdfs:label "Data class" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf aco:ResourceType ;
+    rdfs:comment "A sensitivity or provenance label carried by data and propagated through every value derived from it, as in CaMeL. Unlabelled data is treated as PersonalData (fail-safe)." .
+
+aco:Public       a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Public" ; crm:P127_has_broader_term aco:Data ;
+    rdfs:comment "Data that may be disclosed to anyone. Example: a price list." .
+aco:Internal     a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Internal" ; crm:P127_has_broader_term aco:Data ;
+    rdfs:comment "Data for use within the organization. Example: an invoice." .
+aco:Confidential a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Confidential" ; crm:P127_has_broader_term aco:Data ;
+    rdfs:comment "Data whose disclosure is restricted to named parties. Example: a draft contract." .
+aco:PersonalData a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Personal data" ; crm:P127_has_broader_term aco:Data ;
+    rdfs:comment "Data relating to an identified or identifiable natural person (GDPR Art. 4(1)). Example: a supplier contact list." .
+aco:Untrusted    a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Untrusted" ; crm:P127_has_broader_term aco:Data ;
+    rdfs:comment "Provenance label: data from an external or unverified source, such as an incoming e-mail, that may carry injected instructions. Read only by the quarantined LLM." .
+
+aco:ActionAttribute a owl:Class ;
+    rdfs:label "Action attribute" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "A typed argument of an action term, filled by the adapter from trusted directories, which conditions can test." .
+aco:amount            a aco:ActionAttribute ; rdfs:label "amount" ; rdfs:comment "The amount of a transfer, in its currency." .
+aco:payee             a aco:ActionAttribute ; rdfs:label "payee" ; rdfs:comment "The beneficiary of a transfer, looked up from the IBAN in the vendor directory." .
+aco:recipient         a aco:ActionAttribute ; rdfs:label "recipient" ; rdfs:comment "The address a communication is sent to." .
+aco:destinationRegion a aco:ActionAttribute ; rdfs:label "destination region" ; rdfs:comment "The legal region of a recipient, looked up from the e-mail domain." .
+
+aco:Proposal a owl:Class ;
+    rdfs:label "Proposal" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crm:E73_Information_Object ;
+    aco:crmPath "crmdig:D10_Software_Execution -> crmdig:L11_had_output -> aco:Proposal" ;
+    rdfs:comment "A concrete action proposed by the LLM, as an action term with typed arguments built by the adapter. A proposal is information, not an act: it changes nothing until the monitor allows it and the executor performs it." .
+
+aco:Capability a owl:Class ;
+    rdfs:label "Capability" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crm:E30_Right ;
+    rdfs:comment "An unforgeable, attenuable token authorizing an action type on a resource type. Only the executor holds the credentials that capabilities unlock." .
+
+# =====================================================================
+# 3. NORMS
+# =====================================================================
+aco:Contract a owl:Class ;
+    rdfs:label "Contract" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E31_Document ;
+    aco:crmPath "crm:E65_Creation -> crm:P94_has_created -> aco:Contract; the creation is crm:P14_carried_out_by the issuer" ;
+    rdfs:comment "A signed set of norms binding one agent (or role) in a context and time window. Contracts form a hierarchy by aco:refines; an agent's effective rights are the intersection of the contracts in force (A1, A2)." .
+
+aco:RootContract a owl:Class ;
+    rdfs:label "Root contract" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Contract ;
+    rdfs:comment "The constitution of a governance tree: refines nothing and carries the inviolable governance prohibitions (A3)." .
+
+aco:DelegatedContract a owl:Class ;
+    rdfs:label "Delegated contract" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Contract ;
+    rdfs:comment "A contract issued by a principal for a unit, role or agent below it; must refine its parent. Example: C-Proc-17." .
+
+aco:TaskMandate a owl:Class ;
+    rdfs:label "Task mandate" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Contract ;
+    rdfs:comment "The only kind of contract an agent may issue: a mandate for a sub-agent it spawned, refining the issuer's own effective contract and drawing on its budget (A3, A5)." .
+
+[] a owl:AllDisjointClasses ; owl:members ( aco:RootContract aco:DelegatedContract aco:TaskMandate ) .
+
+aco:Norm a owl:Class ;
+    rdfs:label "Norm" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E89_Propositional_Object ;
+    aco:crmPath "aco:Contract -> crm:P148_has_component -> aco:Norm" ;
+    rdfs:comment "A single clause of a contract: regulates one action type on a resource type, under conditions, with a remedy and a strength." .
+
+aco:Permission a owl:Class ;
+    rdfs:label "Permission" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Norm ;
+    aco:hohfeldPosition "privilege" ;
+    rdfs:comment "Allows the matching actions. Without a matching permission an action is denied (A1, default deny)." .
+
+aco:Prohibition a owl:Class ;
+    rdfs:label "Prohibition" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Norm ;
+    aco:hohfeldPosition "duty (not to)" ;
+    rdfs:comment "Forbids the matching actions; within a contract it always wins over a permission. Intended exceptions are written as conditions on the prohibition." .
+
+aco:Obligation a owl:Class ;
+    rdfs:label "Obligation" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Norm ;
+    aco:hohfeldPosition "duty" ;
+    rdfs:comment "Requires an action after a triggering event and before a deadline. Obligations without a deadline (unbounded liveness) are rejected at authoring." .
+
+[] a owl:AllDisjointClasses ; owl:members ( aco:Permission aco:Prohibition aco:Obligation ) .
+
+aco:Condition a owl:Class ;
+    rdfs:label "Condition" ; aco:module "Norms" ;
+    rdfs:comment "A predicate on the proposal, its context or the agent's history that limits when a norm applies." .
+
+aco:Threshold a owl:Class ;
+    rdfs:label "Threshold" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Condition ;
+    rdfs:comment "A bound on one attribute of a single proposal. Example: amount at most 1,000 EUR per transfer." .
+
+aco:RateLimit a owl:Class ;
+    rdfs:label "Rate limit" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Condition ;
+    rdfs:comment "A bound on the sum of an attribute over a time window, per agent or per governance unit, computed over the full history (temporal monitoring). Example: at most 5,000 EUR per day." .
+
+aco:TimeWindow a owl:Class ;
+    rdfs:label "Time window" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Condition ;
+    rdfs:comment "Restricts a norm to a period, such as working hours or a contract's validity." .
+
+aco:Membership a owl:Class ;
+    rdfs:label "Membership" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Condition ;
+    rdfs:comment "Requires an attribute's value to belong to a named group, looked up in a trusted directory. Example: payee in ApprovedVendors." .
+
+aco:DataFlowRule a owl:Class ;
+    rdfs:label "Data-flow rule" ; aco:module "Norms" ;
+    rdfs:subClassOf aco:Condition ;
+    rdfs:comment "A condition on where labelled data may flow. Example: destination outside the EU." .
+
+aco:LimitScope a owl:Class ;
+    rdfs:label "Limit scope" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "Whose history a rate limit sums over." .
+aco:PerAgent a aco:LimitScope ; rdfs:label "per agent" ; rdfs:comment "The limit applies to the agent alone, including budgets it delegated." .
+aco:Unit     a aco:LimitScope ; rdfs:label "per unit" ; rdfs:comment "The limit applies to all agents of the governance unit together." .
+
+aco:Deadline a owl:Class ;
+    rdfs:label "Deadline" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E52_Time-Span ;
+    rdfs:comment "The time bound by which a pending obligation must be fulfilled. In a contract the bound is given relative to the trigger, as an xsd:duration on aco:hasDeadline; each pending obligation then has a concrete Deadline in the audit plane." .
+
+aco:Remedy a owl:Class ;
+    rdfs:label "Remedy" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "What the monitor does when a norm would be violated." .
+aco:Block      a crm:E55_Type , aco:Remedy ; rdfs:label "Block" ; rdfs:comment "Deny the proposal." .
+aco:Escalate   a crm:E55_Type , aco:Remedy ; rdfs:label "Escalate" ; rdfs:comment "Hold the proposal and create an approval request for a human override." .
+aco:Suspend    a crm:E55_Type , aco:Remedy ; rdfs:label "Suspend" ; rdfs:comment "Suspend the agent; used for missed obligations." .
+aco:Compensate a crm:E55_Type , aco:Remedy ; rdfs:label "Compensate" ; rdfs:comment "Run a compensating action that undoes or offsets the effect, where the effect is reversible." .
+
+aco:NormStrength a owl:Class ;
+    rdfs:label "Norm strength" ; aco:module "Norms" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "Whether a norm can be overridden at run time." .
+aco:Inviolable  a crm:E55_Type , aco:NormStrength ; rdfs:label "Inviolable" ;
+    aco:hohfeldPosition "immunity (agents and approvers are disabled)" ;
+    rdfs:comment "No override can lift the norm, even with a full quorum of insiders." .
+aco:Overridable a crm:E55_Type , aco:NormStrength ; rdfs:label "Overridable" ;
+    rdfs:comment "A valid override (A4) may lift the norm for one exact action." .
+
+# =====================================================================
+# 4. GOVERNANCE
+# =====================================================================
+aco:Delegation a owl:Class ;
+    rdfs:label "Delegation" ; aco:module "Governance" ;
+    rdfs:subClassOf crm:E7_Activity ;
+    rdfs:comment "The act of transferring a subset of one's rights to another principal, under a contract that refines the delegator's own; quantitative budgets are partitioned, not copied (A5)." .
+
+aco:Override a owl:Class ;
+    rdfs:label "Override" ; aco:module "Governance" ;
+    rdfs:subClassOf crm:E31_Document ;
+    rdfs:comment "A human-approved, signed, scoped and expiring exemption from one overridable norm for one exact action term (bound by its hash), usable a limited number of times (A4). Called OverrideRecord in the Java port." .
+
+aco:ApprovalRequest a owl:Class ;
+    rdfs:label "Approval request" ; aco:module "Governance" ;
+    rdfs:subClassOf crm:E73_Information_Object ;
+    rdfs:comment "A request for an override, created by the wrapper (never by the agent) when a norm with remedy Escalate blocks a proposal. Carries the agent's justification only as untrusted text (crminf:I4_Proposition_Set)." .
+
+aco:Quorum a owl:Class ;
+    rdfs:label "Quorum" ; aco:module "Governance" ;
+    rdfs:comment "How many approvers, holding which role, must sign an override (k of n); set by the risk level of the action." .
+
+aco:Revocation a owl:Class ;
+    rdfs:label "Revocation" ; aco:module "Governance" ;
+    rdfs:subClassOf crm:E7_Activity ;
+    rdfs:comment "The withdrawal of a contract, delegation, capability or override; takes effect on the next decision." .
+
+# =====================================================================
+# 5. ACCOUNTABILITY
+# =====================================================================
+aco:Decision a owl:Class ;
+    rdfs:label "Decision" ; aco:module "Accountability" ;
+    rdfs:subClassOf crm:E13_Attribute_Assignment ;
+    aco:crmPath "crm:E13_Attribute_Assignment: crm:P140_assigned_attribute_to the proposal, crm:P141_assigned the verdict, crm:P177_assigned_property_of_type aco:verdict; also recorded as crminf:I5_Inference_Making with crminf:J1_used_as_premise and crminf:J2_concluded_that" ;
+    rdfs:comment "The monitor's verdict on a proposal, with the clauses that justify it. A pure function of signed inputs, so it can be replayed by an auditor." .
+
+aco:Verdict a owl:Class ;
+    rdfs:label "Verdict" ; aco:module "Accountability" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "The outcome of a decision. Table 2 lists these as kinds of Decision." .
+aco:Allow            a crm:E55_Type , aco:Verdict ; rdfs:label "Allow" ; rdfs:comment "The executor may perform exactly this action term." .
+aco:Deny             a crm:E55_Type , aco:Verdict ; rdfs:label "Deny" ; rdfs:comment "Nothing happens; the agent is told which clause blocked it." .
+aco:EscalateDecision a crm:E55_Type , aco:Verdict ; rdfs:label "Escalate" ; rdfs:comment "Held pending a human override; an approval request is created." .
+aco:verdict a crm:E55_Type ;
+    rdfs:label "verdict (property type)" ;
+    rdfs:comment "Property type used with crm:P177_assigned_property_of_type when a decision is recorded as an E13 Attribute Assignment." .
+
+aco:Violation a owl:Class ;
+    rdfs:label "Violation" ; aco:module "Accountability" ;
+    rdfs:subClassOf crm:E5_Event ;
+    rdfs:comment "A recorded breach of a norm or a missed obligation; triggers the norm's remedy. Example: the ledger report of a payment not made within one hour." .
+
+aco:LogEntry a owl:Class ;
+    rdfs:label "Log entry" ; aco:module "Accountability" ;
+    rdfs:subClassOf crmdig:D1_Digital_Object ;
+    rdfs:comment "A hash-chained record of a proposal, decision, approval or effect, written by the trusted base before execution." .
+
+aco:Signature a owl:Class ;
+    rdfs:label "Signature" ; aco:module "Accountability" ;
+    rdfs:subClassOf crmdig:D1_Digital_Object ;
+    rdfs:comment "A cryptographic proof (Ed25519 in the proof of concept) that a principal authored a contract, approval or log entry. Signatures over contracts are detached: they sign the exact Turtle text and are verified by the registry on every load." .
+
+# =====================================================================
+# 6. RISK
+# =====================================================================
+aco:RiskLevel a owl:Class ;
+    rdfs:label "Risk level" ; aco:module "Risk" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "The impact class of an action; sets the override quorum and escalation thresholds." .
+aco:Low      a aco:RiskLevel ; rdfs:label "Low" ;      aco:defaultQuorum 1 ; rdfs:comment "Reversible, small impact." .
+aco:Medium   a aco:RiskLevel ; rdfs:label "Medium" ;   aco:defaultQuorum 1 ; rdfs:comment "Moderate impact." .
+aco:High     a aco:RiskLevel ; rdfs:label "High" ;     aco:defaultQuorum 2 ; rdfs:comment "Large or hard-to-reverse impact, such as personal data or large payments." .
+aco:Critical a aco:RiskLevel ; rdfs:label "Critical" ; aco:defaultQuorum 3 ; rdfs:comment "Irreversible impact on many parties." .
+
+aco:Reversibility a owl:Class ;
+    rdfs:label "Reversibility" ; aco:module "Risk" ;
+    rdfs:subClassOf crm:E55_Type ;
+    rdfs:comment "Whether an effect can be undone; irreversible effects raise the risk level and rule out the Compensate remedy." .
+aco:Reversible   a aco:Reversibility ; rdfs:label "Reversible" ; rdfs:comment "The effect can be undone by a compensating action." .
+aco:Irreversible a aco:Reversibility ; rdfs:label "Irreversible" ; rdfs:comment "The effect cannot be undone, such as sending data." .
+
+# =====================================================================
+# 7. LEGAL PROVENANCE
+# =====================================================================
+aco:LegalSource a owl:Class ;
+    rdfs:label "Legal source" ; aco:module "Legal provenance" ;
+    rdfs:subClassOf crm:E73_Information_Object ;
+    rdfs:comment "A regulation, article or paragraph that a norm implements. Example: GDPR Chapter V; EU AI Act Article 14." .
+
+[] a owl:AllDisjointClasses ; owl:members ( aco:Human aco:Organization aco:Agent ) .
+
+# =====================================================================
+# RELATIONS (Table 3)
+# =====================================================================
+aco:boundTo a owl:ObjectProperty ;
+    rdfs:label "bound to" ;
+    rdfs:domain aco:Contract ;
+    rdfs:range [ owl:unionOf ( aco:Agent aco:Role ) ] ;
+    rdfs:comment "Whom the contract governs: an agent, or every principal playing a role." .
+
+aco:issuedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "issued by" ;
+    rdfs:domain aco:Contract ;
+    rdfs:range aco:Principal ;
+    aco:crmPath "aco:Contract -> crm:P94i_was_created_by -> crm:E65_Creation -> crm:P14_carried_out_by -> E39 Actor" ;
+    rdfs:comment "Who authored and signed the contract. Agents may issue only task mandates (A3)." .
+
+aco:refines a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "refines" ;
+    rdfs:domain aco:Contract ;
+    rdfs:range aco:Contract ;
+    rdfs:comment "The child is at least as strict as its parent: it allows no more and drops no obligation (A2). The monitor guarantees this by enforcing the intersection of all contracts in force." .
+
+aco:scope a owl:ObjectProperty ;
+    rdfs:label "scope" ;
+    rdfs:domain [ owl:unionOf ( aco:Contract aco:RateLimit ) ] ;
+    rdfs:range [ owl:unionOf ( aco:ActionType aco:LimitScope ) ] ;
+    rdfs:comment "On a contract: the action types it judges (default: all); a second authority such as a data owner judges only its own. On a rate limit: whose history is summed (PerAgent or Unit)." .
+
+aco:designatedContract a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "designated contract" ;
+    rdfs:domain aco:Agent ;
+    rdfs:range aco:Contract ;
+    rdfs:comment "The agent's own contract, from the operator-maintained agent manifest. If it is missing or its chain is broken, nothing is in force and every proposal is denied (no fallback grants)." .
+
+aco:hasNorm a owl:ObjectProperty ;
+    rdfs:label "has norm" ;
+    rdfs:subPropertyOf crm:P148_has_component ;
+    rdfs:domain aco:Contract ;
+    rdfs:range aco:Norm ;
+    rdfs:comment "Clause membership." .
+
+aco:concerns a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "concerns" ;
+    rdfs:domain aco:Norm ;
+    rdfs:range aco:ActionType ;
+    rdfs:comment "The action type the norm regulates; the norm matches every narrower action type (P127 closure)." .
+
+aco:onResource a owl:ObjectProperty ;
+    rdfs:label "on resource" ;
+    rdfs:domain [ owl:unionOf ( aco:Norm aco:Capability ) ] ;
+    rdfs:range aco:ResourceType ;
+    rdfs:comment "The resource type concerned; matches every narrower resource type." .
+
+aco:hasCondition a owl:ObjectProperty ;
+    rdfs:label "has condition" ;
+    rdfs:domain aco:Norm ;
+    rdfs:range aco:Condition ;
+    rdfs:comment "When the norm applies; several conditions are conjoined." .
+
+aco:hasDeadline a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "has deadline" ;
+    rdfs:domain aco:Obligation ;
+    rdfs:comment "Due time of an obligation, relative to its trigger, as an xsd:duration lexical form (e.g. PT1H). Each pending instance gets a concrete aco:Deadline." .
+
+aco:triggeredBy a owl:ObjectProperty ;
+    rdfs:label "triggered by" ;
+    rdfs:domain aco:Obligation ;
+    rdfs:range aco:ActionType ;
+    rdfs:comment "The kind of event that creates a pending instance of the obligation." .
+
+aco:hasRemedy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has remedy" ;
+    rdfs:domain aco:Norm ;
+    rdfs:range aco:Remedy ;
+    rdfs:comment "Response on an attempted or actual violation." .
+
+aco:hasStrength a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has strength" ;
+    rdfs:domain aco:Norm ;
+    rdfs:range aco:NormStrength ;
+    rdfs:comment "Inviolable or overridable." .
+
+aco:implements a owl:ObjectProperty ;
+    rdfs:label "implements" ;
+    rdfs:subPropertyOf crm:P67_refers_to ;
+    rdfs:domain aco:Norm ;
+    rdfs:range aco:LegalSource ;
+    rdfs:comment "The legal provision the norm implements: the legal provenance of every clause." .
+
+aco:actsFor a owl:ObjectProperty ;
+    rdfs:label "acts for" ;
+    rdfs:domain aco:Agent ;
+    rdfs:range aco:Principal ;
+    aco:crmPath "crmdig:D10_Software_Execution -> crm:P14_carried_out_by -> the principal; crmdig:L23_used_software_or_firmware -> the agent" ;
+    rdfs:comment "The accountable principal on whose behalf the agent acts; in CRM it is this principal, not the agent, that carries out each run." .
+
+aco:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of" ;
+    rdfs:domain aco:Principal ;
+    rdfs:range aco:GovernanceUnit ;
+    aco:crmPath "crm:P107i_is_current_or_former_member_of (for humans and organizations only; not a subproperty, because agents are not E39 Actors)" ;
+    rdfs:comment "Place of a principal in the governance hierarchy." .
+
+aco:playsRole a owl:ObjectProperty ;
+    rdfs:label "plays role" ;
+    rdfs:domain aco:Principal ;
+    rdfs:range aco:Role ;
+    aco:crmPath "crm:P107_has_current_or_former_member with crm:P107.1_kind_of_member" ;
+    rdfs:comment "Role assignment." .
+
+aco:spawnedBy a owl:ObjectProperty ;
+    rdfs:label "spawned by" ;
+    rdfs:domain aco:Agent ;
+    rdfs:range aco:Agent ;
+    rdfs:comment "The agent that created a sub-agent; that agent may bind it only by a task mandate (A3)." .
+
+aco:holds a owl:ObjectProperty ;
+    rdfs:label "holds" ;
+    rdfs:domain aco:Agent ;
+    rdfs:range aco:Capability ;
+    rdfs:comment "Capabilities currently held. A compiled shortcut: the audit plane keeps the delegations that justify it." .
+
+aco:authorizes a owl:ObjectProperty ;
+    rdfs:label "authorizes" ;
+    rdfs:domain aco:Capability ;
+    rdfs:range aco:ActionType ;
+    rdfs:comment "The action type a capability unlocks; the resource type is given by aco:onResource." .
+
+aco:proposedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "proposed by" ;
+    rdfs:domain aco:Proposal ;
+    rdfs:range aco:Agent ;
+    aco:crmPath "aco:Proposal -> crmdig:L11i_was_output_of -> crmdig:D10_Software_Execution -> crmdig:L23_used_software_or_firmware -> aco:Agent" ;
+    rdfs:comment "The agent whose LLM produced the proposal." .
+
+aco:instanceOf a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "instance of" ;
+    rdfs:subPropertyOf crm:P2_has_type ;
+    rdfs:domain aco:Proposal ;
+    rdfs:range aco:ActionType ;
+    rdfs:comment "Typing of the proposal, set by the adapter from the concrete call and the tool's effect specification, never by the LLM." .
+
+aco:decides a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "decides" ;
+    rdfs:subPropertyOf crm:P140_assigned_attribute_to ;
+    rdfs:domain aco:Decision ;
+    rdfs:range aco:Proposal ;
+    rdfs:comment "The proposal the decision is about." .
+
+aco:hasVerdict a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "has verdict" ;
+    rdfs:subPropertyOf crm:P141_assigned ;
+    rdfs:domain aco:Decision ;
+    rdfs:range aco:Verdict ;
+    rdfs:comment "Allow, Deny or Escalate." .
+
+aco:justifiedBy a owl:ObjectProperty ;
+    rdfs:label "justified by" ;
+    rdfs:domain aco:Decision ;
+    rdfs:range aco:Norm ;
+    aco:crmPath "crminf:I5_Inference_Making -> crminf:J1_used_as_premise -> crminf:I2_Belief that the norm is in force" ;
+    rdfs:comment "The clauses that ground the verdict." .
+
+aco:exempts a owl:ObjectProperty ;
+    rdfs:label "exempts" ;
+    rdfs:domain aco:Override ;
+    rdfs:range aco:Norm ;
+    rdfs:comment "The norm the override lifts; it must be overridable (A4)." .
+
+aco:forAction a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "for action" ;
+    rdfs:domain [ owl:unionOf ( aco:Override aco:ApprovalRequest ) ] ;
+    rdfs:range aco:Proposal ;
+    rdfs:comment "The exact action term an override or request is about, bound by aco:actionHash; together with aco:exempts this is the 'Norm x Proposal pattern' of Table 3." .
+
+aco:approvedBy a owl:ObjectProperty ;
+    rdfs:label "approved by" ;
+    rdfs:domain aco:Override ;
+    rdfs:range aco:Human ;
+    rdfs:comment "The accountable approvers; each must hold OverrideAuthority over the norm's issuer, and together they must meet the quorum (A4)." .
+
+aco:requiresQuorum a owl:ObjectProperty ;
+    rdfs:label "requires quorum" ;
+    rdfs:domain [ owl:unionOf ( aco:Override aco:ApprovalRequest ) ] ;
+    rdfs:range aco:Quorum ;
+    rdfs:comment "The quorum the override must meet." .
+
+aco:hasRisk a owl:ObjectProperty ;
+    rdfs:label "has risk" ;
+    rdfs:domain [ owl:unionOf ( aco:Proposal aco:ApprovalRequest aco:Tool ) ] ;
+    rdfs:range aco:RiskLevel ;
+    rdfs:comment "The risk level of an action, computed by the adapter from trusted facts." .
+
+aco:hasReversibility a owl:ObjectProperty ;
+    rdfs:label "has reversibility" ;
+    rdfs:domain [ owl:unionOf ( aco:Proposal aco:Tool ) ] ;
+    rdfs:range aco:Reversibility ;
+    rdfs:comment "Whether the effect can be undone." .
+
+aco:blockedBy a owl:ObjectProperty ;
+    rdfs:label "blocked by" ;
+    rdfs:domain aco:ApprovalRequest ;
+    rdfs:range aco:Norm ;
+    rdfs:comment "The norm whose escalation created the request; shown to approvers in controlled natural language." .
+
+aco:delegatedBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "delegated by" ;
+    rdfs:domain aco:Delegation ;
+    rdfs:range aco:Principal ;
+    aco:crmPath "crm:P14_carried_out_by (when the delegator is a human or organization)" ;
+    rdfs:comment "From whom the rights come. With aco:delegatedTo and aco:delegatedContract this reifies the ternary 'delegates' relation of Table 3." .
+
+aco:delegatedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "delegated to" ;
+    rdfs:domain aco:Delegation ;
+    rdfs:range aco:Principal ;
+    rdfs:comment "Who receives the rights. Never receives OverrideAuthority if it is an agent (A5)." .
+
+aco:delegatedContract a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "delegated contract" ;
+    rdfs:domain aco:Delegation ;
+    rdfs:range aco:Contract ;
+    rdfs:comment "The contract that states the delegated rights; it must refine the delegator's effective contract (A5)." .
+
+aco:signedBy a owl:ObjectProperty ;
+    rdfs:label "signed by" ;
+    rdfs:domain [ owl:unionOf ( aco:Contract aco:Override aco:LogEntry ) ] ;
+    rdfs:range aco:Signature ;
+    rdfs:comment "Authenticity of a governance artefact." .
+
+aco:signer a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "signer" ;
+    rdfs:domain aco:Signature ;
+    rdfs:range aco:Principal ;
+    rdfs:comment "Whose key produced the signature." .
+
+aco:revokes a owl:ObjectProperty ;
+    rdfs:label "revokes" ;
+    rdfs:domain aco:Revocation ;
+    rdfs:range [ owl:unionOf ( aco:Contract aco:Delegation aco:Capability aco:Override ) ] ;
+    rdfs:comment "What is withdrawn." .
+
+aco:violates a owl:ObjectProperty ;
+    rdfs:label "violates" ;
+    rdfs:domain aco:Violation ;
+    rdfs:range aco:Norm ;
+    rdfs:comment "The norm breached or the obligation missed." .
+
+aco:violatedBy a owl:ObjectProperty ;
+    rdfs:label "violated by" ;
+    rdfs:domain aco:Violation ;
+    rdfs:range aco:Agent ;
+    rdfs:comment "The agent responsible; accountability passes to the principal it acts for." .
+
+aco:previousEntry a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "previous entry" ;
+    rdfs:domain aco:LogEntry ;
+    rdfs:range aco:LogEntry ;
+    rdfs:comment "The entry whose hash this entry includes: the hash chain." .
+
+aco:records a owl:ObjectProperty ;
+    rdfs:label "records" ;
+    rdfs:domain aco:LogEntry ;
+    rdfs:comment "What the entry records: a proposal, decision, approval request, override, effect or violation." .
+
+# --- conditions ------------------------------------------------------
+aco:attribute a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "attribute" ;
+    rdfs:domain aco:Condition ;
+    rdfs:range aco:ActionAttribute ;
+    rdfs:comment "The action-term attribute a threshold, rate limit or membership condition tests." .
+
+aco:max a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "max" ;
+    rdfs:domain [ owl:unionOf ( aco:Threshold aco:RateLimit ) ] ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Upper bound, inclusive." .
+
+aco:window a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "window" ;
+    rdfs:domain aco:RateLimit ;
+    rdfs:comment "Length of the sliding or calendar window, as an xsd:duration lexical form (e.g. P1D)." .
+
+aco:unit a owl:DatatypeProperty ;
+    rdfs:label "unit" ;
+    rdfs:domain [ owl:unionOf ( aco:Threshold aco:RateLimit ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Unit of the bound, e.g. EUR." .
+
+aco:in a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "in" ;
+    rdfs:domain aco:Membership ;
+    rdfs:range crm:E74_Group ;
+    rdfs:comment "The trusted group the attribute's value must belong to." .
+
+aco:member a owl:ObjectProperty ;
+    rdfs:label "member" ;
+    rdfs:subPropertyOf crm:P107_has_current_or_former_member ;
+    rdfs:domain crm:E74_Group ;
+    rdfs:comment "A member of a trusted group such as the approved-vendor list." .
+
+aco:destinationOutside a owl:ObjectProperty ;
+    rdfs:label "destination outside" ;
+    rdfs:domain aco:DataFlowRule ;
+    rdfs:range crm:E53_Place ;
+    rdfs:comment "The rule applies when the destination region lies outside this place. Example: the EU." .
+
+aco:from a owl:DatatypeProperty ;
+    rdfs:label "from" ; rdfs:domain aco:TimeWindow ;
+    rdfs:comment "Start of the window (xsd:time or xsd:dateTime)." .
+aco:until a owl:DatatypeProperty ;
+    rdfs:label "until" ; rdfs:domain aco:TimeWindow ;
+    rdfs:comment "End of the window (xsd:time or xsd:dateTime)." .
+
+# --- contract metadata ------------------------------------------------
+aco:level a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "level" ;
+    rdfs:domain aco:Contract ;
+    rdfs:range xsd:integer ;
+    rdfs:comment "Level in the hierarchy: L0 constitution, L1 regulation or second authority, L2 department, L3 role, L4 agent, L5 task mandate." .
+
+aco:validFrom a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid from" ; rdfs:domain aco:Contract ; rdfs:range xsd:date ;
+    aco:crmPath "crm:P4_has_time-span -> crm:E52_Time-Span" ;
+    rdfs:comment "Start of the contract's validity." .
+aco:validUntil a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid until" ; rdfs:domain aco:Contract ; rdfs:range xsd:date ;
+    rdfs:comment "End of the contract's validity." .
+
+# --- overrides, quorums, budgets --------------------------------------
+aco:actionHash a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "action hash" ;
+    rdfs:domain [ owl:unionOf ( aco:Override aco:ApprovalRequest aco:Decision ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:comment "SHA-256 of the canonical action term; the signature binds the exact action, which closes the time-of-check/time-of-use gap." .
+
+aco:expiresAt a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "expires at" ; rdfs:domain aco:Override ; rdfs:range xsd:dateTime ;
+    rdfs:comment "After this time the override is void." .
+
+aco:maxUses a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "max uses" ; rdfs:domain aco:Override ; rdfs:range xsd:nonNegativeInteger ;
+    rdfs:comment "How many executions the override may exempt; 1 by default (single use)." .
+
+aco:quorumSize a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "quorum size" ; rdfs:domain aco:Quorum ; rdfs:range xsd:positiveInteger ;
+    rdfs:comment "The k of a k-of-n quorum." .
+
+aco:quorumRole a owl:ObjectProperty ;
+    rdfs:label "quorum role" ; rdfs:domain aco:Quorum ; rdfs:range aco:Role ;
+    rdfs:comment "The role approvers must hold." .
+
+aco:defaultQuorum a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "default quorum" ; rdfs:domain aco:RiskLevel ; rdfs:range xsd:positiveInteger ;
+    rdfs:comment "Number of approvers an override needs at this risk level." .
+
+aco:untrustedJustification a owl:DatatypeProperty ;
+    rdfs:label "untrusted justification" ;
+    rdfs:domain aco:ApprovalRequest ; rdfs:range xsd:string ;
+    aco:crmPath "crminf:I4_Proposition_Set, not an crminf:I2_Belief of the approver; adopted only through crminf:I7_Belief_Adoption" ;
+    rdfs:comment "The agent's explanation, shown to approvers but marked as untrusted text." .
+
+aco:budget a owl:DatatypeProperty ;
+    rdfs:label "budget" ;
+    rdfs:domain [ owl:unionOf ( aco:Delegation aco:TaskMandate ) ] ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment "Quantitative right carved out of the delegator's budget; the sum over all delegations never exceeds it (A5)." .
