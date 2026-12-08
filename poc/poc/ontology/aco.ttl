@@ -8,7 +8,7 @@
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 
 # =====================================================================
-# Agent Contract Ontology (ACO), version 0.3.
+# Agent Contract Ontology (ACO), version 0.4.
 #
 # Namespace: https://w3id.org/tame/aco# (permanent identifier; w3id.org
 # redirects it to the published files, see ontology/w3id/tame/.htaccess).
@@ -41,8 +41,9 @@
 
 <https://w3id.org/tame/aco> a owl:Ontology ;
     rdfs:label "Agent Contract Ontology (ACO)" ;
-    owl:versionIRI <https://w3id.org/tame/aco/0.3> ;
-    owl:versionInfo "0.3" ;
+    owl:versionIRI <https://w3id.org/tame/aco/0.4> ;
+    owl:priorVersion <https://w3id.org/tame/aco/0.3> ;
+    owl:versionInfo "0.4" ;
     rdfs:seeAlso <https://github.com/YannisTzitzikas/tame-agents> ;
     rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions." ;
     rdfs:seeAlso <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
