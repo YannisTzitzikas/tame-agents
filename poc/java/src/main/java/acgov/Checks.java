@@ -12,6 +12,7 @@ import java.util.Objects;
  *   <li>constitution: the root contract carries the inviolable A3 prohibitions</li>
  *   <li>refinement: a child's permission must be covered by its parent chain, and its numeric
  *       limits must not exceed the parent's (same attribute/window/scope)</li>
+ *   <li>scope: a child contract judges no action type outside its parent's scope</li>
  *   <li>consistency: every obligation's action is permitted by every contract in force</li>
  *   <li>coverage: every tool's action type is covered by some permission</li>
  *   <li>vacuity: no permission is fully shadowed by an unconditional inviolable prohibition</li>
@@ -60,6 +61,10 @@ public final class Checks {
 
         for (Contract c : reg.contracts().values()) {
             List<Contract> parents = chain(reg, c);
+            if (!parents.isEmpty() && !ont.isA(c.scope(), parents.get(0).scope())) {
+                f.add(new Finding("warning", "scope", c.id() + " judges " + c.scope() + ", outside the scope "
+                        + parents.get(0).scope() + " of its parent " + parents.get(0).id()));
+            }
             for (Norm n : c.norms()) {
                 if (n.kind() != NormKind.PERMISSION || parents.isEmpty()) continue;
                 List<Norm> covering = new ArrayList<>();

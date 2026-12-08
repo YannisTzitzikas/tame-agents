@@ -100,6 +100,18 @@ class PocTest {
                 .noneMatch(f -> f.severity().equals("error") || f.severity().equals("warning")));
     }
 
+    @Test
+    void childScopeMustLieWithinParentScope() {
+        Contract p = sys.registry().contracts().get("C-Purchasing");
+        sys.registry().contracts().put(p.id(), new Contract(p.id(), p.level(), p.issuedBy(), p.norms(), p.refines(),
+                p.boundTo(), "Communicate", p.kind(), p.sourceText()));
+        List<Checks.Finding> found = Checks.run(sys.registry(), sys.ontology(), AGENT).stream()
+                .filter(x -> x.check().equals("scope")).toList();
+        assertFalse(found.isEmpty());
+        assertTrue(found.get(0).message().contains("C-Proc-17"));
+        assertEquals("warning", found.get(0).severity());
+    }
+
     // ---------------------------------------------------------------- registry / governance plane
     @Test
     void contractEditedAfterSigningIsRejectedAndAgentFailsSafe() {

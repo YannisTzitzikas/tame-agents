@@ -73,6 +73,14 @@ def test_design_time_checks_pass(sys):
                 if f.severity in ("error", "warning")]
 
 
+def test_child_scope_must_lie_within_parent_scope(sys):
+    import dataclasses
+    reg = sys.registry
+    reg.contracts["C-Purchasing"] = dataclasses.replace(reg.contracts["C-Purchasing"], scope="Communicate")
+    found = [f for f in run_checks(reg, sys.ontology, AGENT) if f.check == "scope"]
+    assert found and "C-Proc-17" in found[0].message and found[0].severity == "warning"
+
+
 # ---------------------------------------------------------------- registry / governance plane
 def test_contract_edited_after_signing_is_rejected_and_agent_fails_safe():
     tampered = (CONTRACT_DIR / "c_l4_proc17.ttl").read_text().replace('"5000"', '"500000"')

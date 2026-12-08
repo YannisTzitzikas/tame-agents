@@ -3,6 +3,7 @@
 * constitution:  the root contract carries the inviolable A3 prohibitions
 * refinement:    a child's permission must be covered by its parent chain, and its
                  numeric limits must not exceed the parent's (same attribute/window/scope)
+* scope:         a child contract judges no action type outside its parent's scope
 * consistency:   every obligation's action is permitted by every contract in force
 * coverage:      every tool's action type is covered by some permission
 * vacuity:       no permission is fully shadowed by an unconditional inviolable prohibition
@@ -49,6 +50,9 @@ def run_checks(reg: ContractRegistry, ont: Ontology, agent: str) -> list[Finding
 
     for c in reg.contracts.values():
         parents = _chain(reg, c)
+        if parents and not ont.is_a(c.scope, parents[0].scope):
+            f.append(Finding("warning", "scope",
+                             f"{c.id} judges {c.scope}, outside the scope {parents[0].scope} of its parent {parents[0].id}"))
         for n in c.norms:
             if n.kind is not NormKind.PERMISSION or not parents:
                 continue
