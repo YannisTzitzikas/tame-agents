@@ -173,11 +173,44 @@ def test_shapes_count_only_human_approvers(intruder):
     assert not ok and any("must be a human" in m for m in msgs), msgs
 
 
+OVERRIDE = """:O1 a aco:Override ; aco:approvedBy %s ; aco:exempts :N1 ;
+    aco:actionHash "9f2c" ; aco:expiresAt "2026-12-09T12:00:00"^^xsd:dateTime ; aco:maxUses 1 .
+:N1 a aco:Permission ; aco:concerns aco:Transfer ; aco:onResource aco:Money .
+"""
+XSD = "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+
+
 @pytest.mark.parametrize("approver, ok", [(":Alice", True), (":ProcurementBot-17", False)])
 def test_shapes_require_human_override_approvers(approver, ok):
-    text = QUORUM % 2 + f":O1 a aco:Override ; aco:approvedBy {approver} .\n"
-    conforms, msgs = validate_contract(text)
+    conforms, msgs = validate_contract(XSD + QUORUM % 2 + OVERRIDE % approver)
     assert conforms == ok, msgs
+
+
+@pytest.mark.parametrize("old, new, expected", [
+    ('aco:actionHash "9f2c" ;', "", "action hash"),
+    ('aco:expiresAt "2026-12-09T12:00:00"^^xsd:dateTime ;', "", "expiry time"),
+    ("aco:exempts :N1 ;", "", "exempts at least one norm"),
+    ("aco:maxUses 1", "aco:maxUses -1", "maximum number of uses"),
+    ("aco:maxUses 1", "aco:maxUses 1 , 2", "maximum number of uses"),
+])
+def test_shapes_check_override_structure(old, new, expected):
+    good = XSD + QUORUM % 2 + OVERRIDE % ":Alice"
+    text = good.replace(old, new)
+    assert text != good
+    ok, msgs = validate_contract(text)
+    assert not ok and any(expected in m for m in msgs), msgs
+
+
+def test_directory_principals_match_the_trust_store():
+    from acgov.scenario import PRINCIPALS
+    d = Graph().parse(DIRECTORY_PATH)
+    acme = "https://example.org/acme#"
+    kinds = {"human": {ACO.Human}, "organization": {ACO.Organization},
+             "agent": {ACO.Agent, ACO.TaskAgent, ACO.OrchestratorAgent}}
+    for pid, kind, _level, roles in PRINCIPALS:
+        p = URIRef(acme + pid)
+        assert set(d.objects(p, RDF.type)) & kinds[kind], pid
+        assert {str(r).split("#")[1] for r in d.objects(p, ACO.playsRole)} == set(roles), pid
 
 BROKEN = {
     "obligation without deadline": (PROC17.replace('aco:hasDeadline "PT1H" ;', ""), "deadline"),
@@ -200,6 +233,14 @@ BROKEN = {
                                              "aggregatedOver"),
     "data-flow rule without permitted region": (PROC17.replace("aco:permittedRegion :EU", "aco:permittedRegion :EU , :US"),
                                                 "permitted region"),
+    "permitted region that is not a known place": (PROC17.replace("aco:permittedRegion :EU", "aco:permittedRegion :Atlantis"),
+                                                   "known place"),
+    "data-flow rule without attribute": (PROC17.replace("aco:attribute aco:destinationRegion ;", ""),
+                                         "destination region"),
+    "issuer that is not a known principal": (PROC17.replace("aco:issuedBy :Head-of-Purchasing", "aco:issuedBy :Somebody"),
+                                             "known principal"),
+    "bound to something that is neither an agent nor a role": (
+        PROC17.replace("aco:boundTo  :ProcurementBot-17", "aco:boundTo  :Head-of-Purchasing"), "binds agents or roles"),
 }
 
 

@@ -10,7 +10,14 @@
 # SHACL shapes for ACO contracts (structure layer, paper Section 4.1).
 # Validate a contract graph merged with ontology/aco.ttl, so that
 # vocabulary terms (action types, remedies, ...) can be checked with
-# sh:class.
+# sh:class, and with ontology/directory.ttl, so that principals and places
+# can be checked too.
+#
+# SHACL sees one document at a time. Checks that need other contracts or the
+# run-time state live elsewhere: the registry (signature, issuer authority,
+# parent registered and at a lower level, hence no cycles), the design-time
+# checks in acgov/checks.py (refinement, scope containment, consistency), and
+# the monitor (override authority, quorum, expiry, single use, budgets).
 #
 # Signatures are detached in the proof of concept: the registry verifies an
 # Ed25519 signature over the exact Turtle text, which cannot contain its own
@@ -23,6 +30,8 @@ acos:ContractShape a sh:NodeShape ;
     sh:targetClass aco:RootContract , aco:DelegatedContract , aco:TaskMandate ;
     sh:property [ sh:path aco:issuedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
                   sh:message "A contract has exactly one issuer." ] ;
+    sh:property [ sh:path aco:issuedBy ; sh:class aco:Principal ;
+                  sh:message "The issuer of a contract must be a known principal (a human, organization or agent)." ] ;
     sh:property [ sh:path aco:level ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
                   sh:minInclusive 0 ; sh:maxInclusive 5 ;
                   sh:message "A contract has exactly one level between 0 and 5." ] ;
@@ -33,7 +42,9 @@ acos:ContractShape a sh:NodeShape ;
                   sh:message "A contract refines at most one parent." ] ;
     sh:property [ sh:path aco:scope ; sh:class aco:ActionType ;
                   sh:message "A contract's scope is an action type of the ontology." ] ;
-    sh:property [ sh:path aco:boundTo ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path aco:boundTo ; sh:nodeKind sh:IRI ;
+                  sh:or ( [ sh:class aco:Agent ] [ sh:class aco:Role ] ) ;
+                  sh:message "A contract binds agents or roles. Binding is optional: a contract without aco:boundTo governs every agent below it." ] ;
     sh:property [ sh:path aco:validFrom ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
     sh:property [ sh:path aco:validUntil ; sh:maxCount 1 ; sh:datatype xsd:date ] .
 
@@ -120,16 +131,28 @@ acos:MembershipShape a sh:NodeShape ;
 
 acos:DataFlowRuleShape a sh:NodeShape ;
     sh:targetClass aco:DataFlowRule ;
-    sh:property [ sh:path aco:permittedRegion ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
-                  sh:message "A data-flow rule names exactly one permitted region (a place)." ] ;
-    sh:property [ sh:path aco:attribute ; sh:maxCount 1 ; sh:in ( aco:destinationRegion ) ;
+    sh:property [ sh:path aco:permittedRegion ; sh:minCount 1 ; sh:maxCount 1 ; sh:class crm:E53_Place ;
+                  sh:message "A data-flow rule names exactly one permitted region, a known place (crm:E53_Place)." ] ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( aco:destinationRegion ) ;
                   sh:message "A data-flow rule tests the destination region of the action." ] .
 
 # ---------- Overrides ---------------------------------------------------
 acos:OverrideShape a sh:NodeShape ;
     sh:targetClass aco:Override ;
     sh:property [ sh:path aco:approvedBy ; sh:minCount 1 ; sh:class aco:Human ;
-                  sh:message "An override is approved by at least one human (aco:Human); organizations and agents cannot approve (A3, A4)." ] .
+                  sh:message "An override is approved by at least one human (aco:Human); organizations and agents cannot approve (A3, A4)." ] ;
+    sh:property [ sh:path aco:exempts ; sh:minCount 1 ; sh:class aco:Norm ;
+                  sh:message "An override exempts at least one norm." ] ;
+    sh:property [ sh:path aco:forAction ; sh:maxCount 1 ; sh:class aco:Proposal ;
+                  sh:message "An override is for at most one proposal; it is bound to the exact action by its hash." ] ;
+    sh:property [ sh:path aco:actionHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "An override carries exactly one action hash, the SHA-256 of the exact action term." ] ;
+    sh:property [ sh:path aco:expiresAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "An override has exactly one expiry time." ] ;
+    sh:property [ sh:path aco:maxUses ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+                  sh:message "An override has at most one maximum number of uses, a non-negative integer (default 1)." ] ;
+    sh:property [ sh:path aco:requiresQuorum ; sh:maxCount 1 ; sh:class aco:Quorum ;
+                  sh:message "An override requires at most one quorum; without it, the default quorum of the action's risk level applies." ] .
 
 # ---------- Quorums ----------------------------------------------------
 acos:QuorumShape a sh:NodeShape ;

@@ -22,6 +22,7 @@ public final class Shapes {
     public static Result validateContract(String turtle) {
         Model data = ModelFactory.createDefaultModel();
         data.add(Ontology.parseTurtle(Ontology.resourceText("ontology/aco.ttl")));
+        data.add(Ontology.parseTurtle(Ontology.resourceText("ontology/directory.ttl")));   // principals, places
         data.add(Ontology.parseTurtle(turtle));
         Graph shapes = Ontology.parseTurtle(Ontology.resourceText("ontology/aco-shapes.ttl")).getGraph();
         ValidationReport report = ShaclValidator.get().validate(shapes, data.getGraph());

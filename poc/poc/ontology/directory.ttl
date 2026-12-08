@@ -10,6 +10,8 @@
 # maintains and the adapters and the monitor trust, never facts taken from
 # LLM output (hypothesis H2).
 #
+#   * Principals and their roles, for the SHACL class checks on aco:issuedBy
+#     and aco:boundTo.
 #   * Places, for aco:permittedRegion. A destination is inside a permitted
 #     region if it is that place or falls within it (crm:P89_falls_within,
 #     closed transitively when the ontology is loaded).
@@ -17,6 +19,18 @@
 #     agree with them (checked by tests/test_ontology.py). An item without a
 #     label is treated as PersonalData (fail-safe).
 # =====================================================================
+
+# ---------- principals -------------------------------------------------
+# The parties of the running example, with their persistent roles. They must
+# agree with the trust store (acgov/scenario.py PRINCIPALS; checked by
+# tests/test_ontology.py), which also holds their public keys and levels.
+:RootAuthority           a aco:Organization ; aco:playsRole aco:ContractAuthority , aco:OverrideAuthority .
+:Acme                    a aco:Organization .
+:Maria-Board             a aco:Human ; aco:playsRole aco:OverrideAuthority .
+:Data-Protection-Officer a aco:Human ; aco:playsRole aco:ContractAuthority , aco:OverrideAuthority .
+:Head-of-Purchasing      a aco:Human ; aco:playsRole aco:ContractAuthority , aco:OverrideAuthority .
+:Operator-Anna           a aco:Human ; aco:playsRole aco:Operator , aco:OverrideAuthority .
+:ProcurementBot-17       a aco:TaskAgent ; aco:actsFor :Acme .
 
 # ---------- places -----------------------------------------------------
 :EU      a crm:E53_Place ; rdfs:label "European Union" .

@@ -70,7 +70,7 @@ class OntologyTest {
     static final String PROC17 = Scenario.contractText("c_l4_proc17.ttl");
 
     static Stream<org.junit.jupiter.params.provider.Arguments> broken() {
-        Map<String, String[]> m = Map.of(
+        Object[] kv = {
                 "obligation without deadline", new String[]{"aco:hasDeadline \"PT1H\" ;", "", "deadline"},
                 "unknown action type", new String[]{"aco:concerns aco:Read", "aco:concerns aco:Teleport", "action type"},
                 "no issuer", new String[]{"aco:issuedBy :Head-of-Purchasing ;", "", "issuer"},
@@ -81,7 +81,16 @@ class OntologyTest {
                 "rate limit aggregated with aco:scope", new String[]{"aco:aggregatedOver aco:PerAgent",
                         "aco:scope aco:PerAgent", "aggregatedOver"},
                 "two permitted regions", new String[]{"aco:permittedRegion :EU", "aco:permittedRegion :EU , :US",
-                        "permitted region"});
+                        "permitted region"},
+                "unknown place", new String[]{"aco:permittedRegion :EU", "aco:permittedRegion :Atlantis", "known place"},
+                "data-flow rule without attribute", new String[]{"aco:attribute aco:destinationRegion ;", "",
+                        "destination region"},
+                "unknown issuer", new String[]{"aco:issuedBy :Head-of-Purchasing", "aco:issuedBy :Somebody",
+                        "known principal"},
+                "bound to a human", new String[]{"aco:boundTo  :ProcurementBot-17", "aco:boundTo  :Head-of-Purchasing",
+                        "binds agents or roles"}};
+        Map<String, String[]> m = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], (String[]) kv[i + 1]);
         return m.values().stream().map(a -> org.junit.jupiter.params.provider.Arguments.of((Object) a));
     }
 
@@ -132,6 +141,19 @@ class OntologyTest {
         Shapes.Result r = Shapes.validateContract(q);
         assertFalse(r.conforms());
         assertTrue(r.messages().stream().anyMatch(m -> m.contains("must be a human")), r.messages().toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "aco:actionHash", "aco:expiresAt", "aco:exempts"})
+    void shapesCheckOverrideStructure(String drop) {
+        String o = ":O1 a aco:Override ; aco:approvedBy :Alice ; aco:exempts :N1 ;\n"
+                + "  aco:actionHash \"9f2c\" ; aco:expiresAt \"2026-12-09T12:00:00\"^^xsd:dateTime ; aco:maxUses 1 .\n";
+        if (!drop.isEmpty()) o = o.replaceAll(drop + " [^;]+;", "");
+        String q = "@prefix aco: <" + Ontology.ACO + "> .\n@prefix : <" + Ontology.ACME + "> .\n"
+                + "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+                + ":Alice a aco:Human .\n:N1 a aco:Permission ; aco:concerns aco:Transfer ; aco:onResource aco:Money .\n" + o;
+        Shapes.Result r = Shapes.validateContract(q);
+        assertEquals(drop.isEmpty(), r.conforms(), drop + " " + r.messages());
     }
 
     @Test

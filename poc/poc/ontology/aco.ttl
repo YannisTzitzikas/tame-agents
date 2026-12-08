@@ -781,12 +781,12 @@ aco:expiresAt a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:comment "After this time the override is void." .
 
 aco:maxUses a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "max uses" ; rdfs:domain aco:Override ; rdfs:range xsd:nonNegativeInteger ;
-    rdfs:comment "How many executions the override may exempt; 1 by default (single use)." .
+    rdfs:label "max uses" ; rdfs:domain aco:Override ; rdfs:range xsd:integer ;
+    rdfs:comment "How many executions the override may exempt, a non-negative integer (checked by the SHACL shapes); 1 by default (single use)." .
 
 aco:quorumSize a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "quorum size" ; rdfs:domain aco:Quorum ; rdfs:range xsd:positiveInteger ;
-    rdfs:comment "The k of a k-of-n quorum: the number of distinct humans who must sign. Organizations and agents never count. It may not exceed n, the number of eligible approvers (checked by the SHACL shapes when aco:eligibleApprovers is given)." .
+    rdfs:label "quorum size" ; rdfs:domain aco:Quorum ; rdfs:range xsd:integer ;
+    rdfs:comment "The k of a k-of-n quorum, a positive integer (checked by the SHACL shapes): the number of distinct humans who must sign. Organizations and agents never count. It may not exceed n, the number of eligible approvers (checked by the SHACL shapes when aco:eligibleApprovers is given)." .
 
 aco:quorumRole a owl:ObjectProperty ;
     rdfs:label "quorum role" ; rdfs:domain aco:Quorum ; rdfs:range aco:Role ;
