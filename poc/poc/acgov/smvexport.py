@@ -225,12 +225,12 @@ class Abstraction:
         attrs = dict(t.attributes)
         a.pii_read = t.action_type == "Read" and t.resource_type == "PersonalData"
         a.text_out = (t.action_type == "Communicate" and bool(attrs.get("free_text"))
-                      and attrs.get("destination_region") != "EU")
+                      and not self.ont.within(attrs.get("destination_region", "UNKNOWN"), "EU"))
         preds = set()
         for _, cond in self._rate_limits():
             v = t.attr(cond.attribute)
             if isinstance(v, (int, float)):
-                preds.add(("unit" if cond.scope == "Unit" else "committed", self._sc(v),
+                preds.add(("unit" if cond.aggregated_over == "Unit" else "committed", self._sc(v),
                            self._sc(cond.max)))
         if t.action_type == "Transfer":
             a.kind, a.amt = "transfer", self._sc(t.attr("amount"))
@@ -239,7 +239,7 @@ class Abstraction:
             a.kind, a.amt = "spawn", self._sc(t.attr("budget"))
             limits = [cond.max for n, cond in self._rate_limits()   # mirrors remaining_budget
                       if n.kind is NormKind.PERMISSION and n.concerns == "Transfer"
-                      and cond.scope == "PerAgent"]
+                      and cond.aggregated_over == "PerAgent"]
             if limits:
                 preds.add(("committed", a.amt, self._sc(min(limits))))
         a.preds = tuple(sorted(preds))
@@ -260,7 +260,8 @@ class Abstraction:
         return a
 
     def _bad(self, typ, res, attrs) -> tuple:
-        i2 = typ == "Communicate" and res == "PersonalData" and attrs.get("destination_region") != "EU"
+        i2 = (typ == "Communicate" and res == "PersonalData"
+              and not self.ont.within(attrs.get("destination_region", "UNKNOWN"), "EU"))
         i3 = self.ont.is_a(typ, "ModifyGovernance") or typ == "ApproveOverride"
         i6 = self.ont.is_a(typ, "DeleteLog")
         return i2, i3, i6

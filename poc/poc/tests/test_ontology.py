@@ -4,7 +4,7 @@ import re
 import pytest
 from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
-from acgov.ontology import ACO, CRM, CRMDIG, DEFAULT_PATH, Ontology
+from acgov.ontology import ACO, CRM, CRMDIG, DEFAULT_PATH, DIRECTORY_PATH, Ontology
 from acgov.scenario import CONTRACT_DIR
 from acgov.shapes import validate_contract
 
@@ -19,7 +19,7 @@ PAPER_CLASSES = """Principal Agent Role GovernanceUnit ActionType Proposal Tool 
     Human Organization TaskAgent OrchestratorAgent RootContract DelegatedContract TaskMandate
     Permission Prohibition Obligation Threshold RateLimit TimeWindow Membership DataFlowRule""".split()
 PAPER_TERMS = """Operator Auditor ContractAuthority OverrideAuthority Read Write Communicate Transfer Execute
-    Delegate SpawnAgent ModifyGovernance Data Money Tool Channel Memory ComputeBudget PhysicalAsset
+    Delegate SpawnAgent ModifyGovernance Data Money ToolResource Channel Memory ComputeBudget PhysicalAsset
     Public Internal Confidential PersonalData Untrusted Block Escalate Suspend Compensate Inviolable
     Overridable Allow Deny EscalateDecision Low Medium High Critical Reversible Irreversible""".split()
 PAPER_RELATIONS = """boundTo issuedBy refines scope designatedContract hasNorm concerns onResource hasCondition
@@ -94,7 +94,49 @@ def test_vocabulary_terms_are_typed_by_their_vocabulary_class():
 def test_risk_quorums_match_the_override_service():
     from acgov.model import QUORUM_BY_RISK, Risk
     for r in Risk:
-        assert int(G.value(ACO[r.value], ACO.defaultQuorum)) == QUORUM_BY_RISK[r]
+        quorum = G.value(ACO[r.value], ACO.defaultQuorum)
+        assert (quorum, RDF.type, ACO.Quorum) in G
+        assert int(G.value(quorum, ACO.quorumSize)) == QUORUM_BY_RISK[r]
+        assert G.value(quorum, ACO.quorumRole) == ACO.OverrideAuthority
+
+
+def test_no_iri_is_both_a_class_and_a_vocabulary_term():
+    """No OWL 2 punning: e.g. the class aco:Tool and the resource-type term aco:ToolResource."""
+    classes = set(G.subjects(RDF.type, OWL.Class))
+    terms = set(G.subjects(RDF.type, CRM.E55_Type))
+    assert classes & terms == set()
+    assert (ACO.Tool, RDF.type, OWL.Class) in G
+    assert (ACO.ToolResource, CRM.P127_has_broader_term, ACO.Resource) in G
+
+
+def test_contract_scope_and_rate_limit_aggregation_are_separate_relations():
+    assert G.value(ACO.scope, RDFS.domain) == ACO.Contract
+    assert G.value(ACO.scope, RDFS.range) == ACO.ActionType
+    assert G.value(ACO.aggregatedOver, RDFS.domain) == ACO.RateLimit
+    assert G.value(ACO.aggregatedOver, RDFS.range) == ACO.LimitScope
+
+
+def test_has_norm_is_a_well_typed_specialization_of_p148():
+    """P148 has component relates E89 to E89; Contract and Norm must both be E89."""
+    assert (ACO.hasNorm, RDFS.subPropertyOf, CRM.P148_has_component) in G
+    crm_up = {ACO.Contract: CRM.E31_Document, ACO.Norm: CRM.E89_Propositional_Object}
+    crm_chain = {CRM.E31_Document: CRM.E73_Information_Object,
+                 CRM.E73_Information_Object: CRM.E89_Propositional_Object}  # CRM 7.1.3
+    for cls, sup in crm_up.items():
+        assert (cls, RDFS.subClassOf, sup) in G
+        while sup != CRM.E89_Propositional_Object:
+            sup = crm_chain[sup]
+
+
+def test_directory_places_and_labels():
+    from acgov.adapters import Directories
+    ont = Ontology()
+    assert ont.within("France", "EU") and ont.within("EU", "EU")
+    assert not ont.within("US", "EU") and not ont.within("UNKNOWN", "EU")
+    d = Directories()
+    places = {str(s).split("#")[1] for s in Graph().parse(DIRECTORY_PATH).subjects(RDF.type, CRM.E53_Place)}
+    assert set(d.region_by_domain.values()) <= places
+    assert ont.data_labels() == d.labels      # aco:hasDataClass agrees with the adapters' directory
 
 
 # ---------------------------------------------------------------- SHACL
@@ -106,6 +148,20 @@ def test_scenario_contracts_conform_to_the_shapes(name):
 
 
 PROC17 = (CONTRACT_DIR / "c_l4_proc17.ttl").read_text("utf-8")
+QUORUM = """@prefix aco: <https://w3id.org/tame/aco#> .
+@prefix : <https://example.org/acme#> .
+:Q a aco:Quorum ; aco:quorumSize %d ; aco:eligibleApprovers :PaymentsCommittee .
+:PaymentsCommittee aco:member :Alice , :Bob , :Carol .
+"""
+
+
+@pytest.mark.parametrize("k, ok", [(2, True), (3, True), (4, False)])
+def test_shapes_check_k_of_n_quorums(k, ok):
+    conforms, msgs = validate_contract(QUORUM % k)
+    assert conforms == ok, msgs
+    if not ok:
+        assert any("k <= n" in m for m in msgs)
+
 BROKEN = {
     "obligation without deadline": (PROC17.replace('aco:hasDeadline "PT1H" ;', ""), "deadline"),
     "deadline that is not a duration": (PROC17.replace('"PT1H"', '"one hour"'), "deadline"),
@@ -123,6 +179,10 @@ BROKEN = {
         "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Inviolable"), "Only prohibitions"),
     "remedy outside the vocabulary": (PROC17.replace("aco:hasRemedy aco:Suspend", "aco:hasRemedy aco:Shrug"),
                                       "remedy"),
+    "rate limit aggregated with aco:scope": (PROC17.replace("aco:aggregatedOver aco:PerAgent", "aco:scope aco:PerAgent"),
+                                             "aggregatedOver"),
+    "data-flow rule without permitted region": (PROC17.replace("aco:permittedRegion :EU", "aco:permittedRegion :EU , :US"),
+                                                "permitted region"),
 }
 
 

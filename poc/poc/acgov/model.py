@@ -58,9 +58,9 @@ class Condition:
     attribute: Optional[str] = None      # e.g. "amount", "payee"
     max: Optional[float] = None          # RateLimit / Threshold
     window: Optional[str] = None         # RateLimit, e.g. "P1D"
-    scope: str = "PerAgent"              # RateLimit: "PerAgent" or "Unit"
+    aggregated_over: str = "PerAgent"    # RateLimit (aco:aggregatedOver): "PerAgent" or "Unit"
     members: frozenset = frozenset()     # Membership
-    region: Optional[str] = None         # DataFlowRule: destinationOutside <region>
+    region: Optional[str] = None         # DataFlowRule: aco:permittedRegion <region>
 
 
 @dataclass(frozen=True)

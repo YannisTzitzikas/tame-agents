@@ -26,7 +26,7 @@ import java.util.Set;
  * lookups (Section 4.1: heavy reasoning at design time, compiled at run time).
  */
 public final class Ontology {
-    public static final String ACO = "https://example.org/aco#";
+    public static final String ACO = "https://w3id.org/tame/aco#";
     public static final String CRM = "http://www.cidoc-crm.org/cidoc-crm/";
     public static final String CRMDIG = "http://www.cidoc-crm.org/extensions/crmdig/";
     public static final String CRMINF = "http://www.cidoc-crm.org/extensions/crminf/";
@@ -35,11 +35,28 @@ public final class Ontology {
 
     private final Model graph;
     private final Map<String, Set<String>> ancestors = new HashMap<>();
+    private final Model directory;
+    private final Map<String, Set<String>> regions = new HashMap<>();
 
     public Ontology() { this(resourceText("ontology/aco.ttl")); }
 
-    public Ontology(String turtle) {
+    public Ontology(String turtle) { this(turtle, resourceText("ontology/directory.ttl")); }
+
+    /**
+     * @param turtle    the ontology (aco.ttl)
+     * @param directory trusted reference data: places (crm:P89_falls_within) and data labels
+     */
+    public Ontology(String turtle, String directoryTurtle) {
         graph = parseTurtle(turtle);
+        directory = parseTurtle(directoryTurtle);
+        Map<String, Set<String>> fallsWithin = new HashMap<>();
+        StmtIterator pit = directory.listStatements(null, directory.createProperty(CRM + "P89_falls_within"), (RDFNode) null);
+        while (pit.hasNext()) {
+            Statement s = pit.next();
+            fallsWithin.computeIfAbsent(local(s.getSubject().getURI()), k -> new HashSet<>())
+                       .add(local(s.getObject().asResource().getURI()));
+        }
+        for (String p : fallsWithin.keySet()) regions.put(p, Set.copyOf(closure(p, fallsWithin)));
         Map<String, Set<String>> broader = new HashMap<>();
         Property p127 = graph.createProperty(CRM + "P127_has_broader_term");
         StmtIterator it = graph.listStatements(null, p127, (RDFNode) null);
@@ -68,6 +85,23 @@ public final class Ontology {
     public boolean isA(String term, String ancestor) {
         Set<String> a = ancestors.get(term);
         return a == null ? term.equals(ancestor) : a.contains(ancestor);
+    }
+
+    /**
+     * True if {@code place} is {@code region} or falls within it (crm:P89, transitively).
+     * An unknown place (e.g. UNKNOWN) falls within nothing but itself.
+     */
+    public boolean within(String place, String region) {
+        Set<String> r = regions.get(place);
+        return r == null ? place.equals(region) : r.contains(region);
+    }
+
+    /** Data item -> data class, from aco:hasDataClass in the directory. */
+    public Map<String, String> dataLabels() {
+        Map<String, String> out = new HashMap<>();
+        directory.listStatements(null, directory.createProperty(ACO + "hasDataClass"), (RDFNode) null)
+                 .forEachRemaining(s -> out.put(local(s.getSubject().getURI()), local(s.getObject().asResource().getURI())));
+        return out;
     }
 
     public boolean known(String term) { return ancestors.containsKey(term); }

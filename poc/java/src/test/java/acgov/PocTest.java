@@ -434,4 +434,13 @@ class PocTest {
     void ownContractOnlyIsNotASafetyMutantOnThisScenario() {
         assertSame(0, ModelCheck.boundedCheck(3, Set.of("own_contract_only")).violations.size());
     }
+
+    /** N2/D2 permit personal data only within the EU: France falls within it (crm:P89); the US and unknown
+     *  domains do not (fail-safe). */
+    @ParameterizedTest
+    @ValueSource(strings = {"ap@globex.fr", "ops@evil.us", "x@nowhere.example"})
+    void dataFlowRuleFollowsPlaceContainment(String to) {
+        Verdict expected = to.endsWith(".fr") ? Verdict.ALLOW : Verdict.DENY;
+        assertEquals(expected, verdict(P("mail.send", "to", to, "attachments", List.of("supplier_contacts.csv"))), to);
+    }
 }

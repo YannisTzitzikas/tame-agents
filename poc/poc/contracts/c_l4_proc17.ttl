@@ -1,4 +1,4 @@
-@prefix aco: <https://example.org/aco#> .
+@prefix aco: <https://w3id.org/tame/aco#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix :    <https://example.org/acme#> .
 
@@ -13,13 +13,14 @@
 :N1 a aco:Permission ;                          # may pay approved vendors, 5,000 EUR/day
     aco:concerns aco:Transfer ; aco:onResource aco:Money ;
     aco:hasCondition [ a aco:RateLimit ; aco:attribute aco:amount ;
-                       aco:max "5000"^^xsd:decimal ; aco:window "P1D" ; aco:scope aco:PerAgent ] ,
+                       aco:max "5000"^^xsd:decimal ; aco:window "P1D" ; aco:aggregatedOver aco:PerAgent ] ,
                      [ a aco:Membership ; aco:attribute aco:payee ; aco:in :ApprovedVendors ] ;
     aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Overridable .
 
 :N2 a aco:Prohibition ;                         # never send personal data outside the EU
     aco:concerns aco:Communicate ; aco:onResource aco:PersonalData ;
-    aco:hasCondition [ a aco:DataFlowRule ; aco:destinationOutside :EU ] ;
+    aco:hasCondition [ a aco:DataFlowRule ; aco:attribute aco:destinationRegion ;
+                       aco:permittedRegion :EU ] ;
     aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable ;
     aco:implements :GDPR-ChapterV .
 

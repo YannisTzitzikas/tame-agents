@@ -1,4 +1,4 @@
-@prefix aco:    <https://example.org/aco#> .
+@prefix aco:    <https://w3id.org/tame/aco#> .
 @prefix crm:    <http://www.cidoc-crm.org/cidoc-crm/> .
 @prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
 @prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .
@@ -8,7 +8,10 @@
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 
 # =====================================================================
-# Agent Contract Ontology (ACO), version 0.2.
+# Agent Contract Ontology (ACO), version 0.3.
+#
+# Namespace: https://w3id.org/tame/aco# (permanent identifier; w3id.org
+# redirects it to the published files, see ontology/w3id/.htaccess).
 #
 # Paper: "How Humans Could Tame AI Agents", Section 4 (Tables 2 and 3 list
 # the classes and relations defined here; Table 4 gives the CRM alignment).
@@ -36,9 +39,11 @@
 #     aco:crmPath records the full CRM path that an ACO shortcut abbreviates.
 # =====================================================================
 
-<https://example.org/aco> a owl:Ontology ;
+<https://w3id.org/tame/aco> a owl:Ontology ;
     rdfs:label "Agent Contract Ontology (ACO)" ;
-    owl:versionInfo "0.2" ;
+    owl:versionIRI <https://w3id.org/tame/aco/0.3> ;
+    owl:versionInfo "0.3" ;
+    rdfs:seeAlso <https://github.com/YannisTzitzikas/tame-agents> ;
     rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions." ;
     rdfs:seeAlso <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
                  <https://cidoc-crm.org/extensions/crmdig> ,
@@ -167,10 +172,8 @@ aco:Mandate       a crm:E55_Type , aco:ResourceType ; rdfs:label "Mandate" ; crm
     rdfs:comment "Rights and budget handed to a sub-agent through a task mandate." .
 aco:Governance    a crm:E55_Type , aco:ResourceType ; rdfs:label "Governance" ; crm:P127_has_broader_term aco:Resource ;
     rdfs:comment "Governance artefacts: contracts, overrides, the audit log, keys." .
-aco:Tool          a owl:Class , crm:E55_Type , aco:ResourceType ; rdfs:label "Tool" ; crm:P127_has_broader_term aco:Resource ;
-    aco:module "Actions and resources" ;
-    rdfs:subClassOf crmdig:D14_Software ;
-    rdfs:comment "An external function the agent may invoke, with a typed adapter and a declared effect specification (H2). Used both as a class of concrete tools and, by OWL 2 punning, as a resource-type term. Example: bank.transfer." .
+aco:ToolResource  a crm:E55_Type , aco:ResourceType ; rdfs:label "Tool (resource type)" ; crm:P127_has_broader_term aco:Resource ;
+    rdfs:comment "Resource-type term for norms about tools themselves, such as installing, configuring or invoking one (aco:onResource aco:ToolResource). The tools are instances of the class aco:Tool; this term only names the kind of resource." .
 aco:Channel       a crm:E55_Type , aco:ResourceType ; rdfs:label "Channel" ; crm:P127_has_broader_term aco:Resource ;
     rdfs:comment "A communication channel, such as an e-mail account or an inter-agent queue." .
 aco:Memory        a crm:E55_Type , aco:ResourceType ; rdfs:label "Memory" ; crm:P127_has_broader_term aco:Resource ;
@@ -196,6 +199,11 @@ aco:PersonalData a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label 
 aco:Untrusted    a crm:E55_Type , aco:ResourceType , aco:DataClass ; rdfs:label "Untrusted" ; crm:P127_has_broader_term aco:Data ;
     rdfs:comment "Provenance label: data from an external or unverified source, such as an incoming e-mail, that may carry injected instructions. Read only by the quarantined LLM." .
 
+aco:Tool a owl:Class ;
+    rdfs:label "Tool" ; aco:module "Actions and resources" ;
+    rdfs:subClassOf crmdig:D14_Software ;
+    rdfs:comment "An external function the agent may invoke, with a typed adapter and a declared effect specification (H2). Its instances are concrete tools, such as bank.transfer. A class only: the resource-type term for tools is aco:ToolResource, so no IRI is used both as a class and as an individual." .
+
 aco:ActionAttribute a owl:Class ;
     rdfs:label "Action attribute" ; aco:module "Actions and resources" ;
     rdfs:subClassOf crm:E55_Type ;
@@ -203,7 +211,7 @@ aco:ActionAttribute a owl:Class ;
 aco:amount            a aco:ActionAttribute ; rdfs:label "amount" ; rdfs:comment "The amount of a transfer, in its currency." .
 aco:payee             a aco:ActionAttribute ; rdfs:label "payee" ; rdfs:comment "The beneficiary of a transfer, looked up from the IBAN in the vendor directory." .
 aco:recipient         a aco:ActionAttribute ; rdfs:label "recipient" ; rdfs:comment "The address a communication is sent to." .
-aco:destinationRegion a aco:ActionAttribute ; rdfs:label "destination region" ; rdfs:comment "The legal region of a recipient, looked up from the e-mail domain." .
+aco:destinationRegion a aco:ActionAttribute ; rdfs:label "destination region" ; rdfs:comment "The place (crm:E53_Place) where a recipient is, looked up from the e-mail domain in a trusted directory; UNKNOWN if the domain is not listed." .
 
 aco:Proposal a owl:Class ;
     rdfs:label "Proposal" ; aco:module "Actions and resources" ;
@@ -246,7 +254,7 @@ aco:Norm a owl:Class ;
     rdfs:label "Norm" ; aco:module "Norms" ;
     rdfs:subClassOf crm:E89_Propositional_Object ;
     aco:crmPath "aco:Contract -> crm:P148_has_component -> aco:Norm" ;
-    rdfs:comment "A single clause of a contract: regulates one action type on a resource type, under conditions, with a remedy and a strength." .
+    rdfs:comment "A single clause of a contract: regulates one action type on a resource type, under conditions, with a remedy and a strength. A norm is the propositional content of a clause (crm:E89), not its text; it is a component of its contract by aco:hasNorm, a sub-property of crm:P148_has_component." .
 
 aco:Permission a owl:Class ;
     rdfs:label "Permission" ; aco:module "Norms" ;
@@ -295,7 +303,7 @@ aco:Membership a owl:Class ;
 aco:DataFlowRule a owl:Class ;
     rdfs:label "Data-flow rule" ; aco:module "Norms" ;
     rdfs:subClassOf aco:Condition ;
-    rdfs:comment "A condition on where labelled data may flow. Example: destination outside the EU." .
+    rdfs:comment "A condition on where data may flow. It tests the place given by its aco:attribute (aco:destinationRegion, looked up by the adapter in a trusted directory) against its aco:permittedRegion, and holds when that place does NOT fall within the permitted region, following crm:P89_falls_within transitively. An unknown destination falls within nothing, so the rule holds (fail-safe). The data it concerns is the norm's aco:onResource (for example PersonalData). On a prohibition it therefore reads: never send this data anywhere outside the permitted region. Example: N2, permitted region the EU." .
 
 aco:LimitScope a owl:Class ;
     rdfs:label "Limit scope" ; aco:module "Norms" ;
@@ -348,7 +356,13 @@ aco:ApprovalRequest a owl:Class ;
 
 aco:Quorum a owl:Class ;
     rdfs:label "Quorum" ; aco:module "Governance" ;
-    rdfs:comment "How many approvers, holding which role, must sign an override (k of n); set by the risk level of the action." .
+    rdfs:comment "A k-of-n approval rule: at least k (aco:quorumSize) DISTINCT humans out of the n eligible approvers must sign the same action hash. The n eligible approvers are the members of aco:eligibleApprovers if given, otherwise every human who holds aco:quorumRole with authority over the issuer of the overridden norm. The default quorum is set by the risk level of the action (aco:defaultQuorum)." .
+aco:QuorumOne   a aco:Quorum ; rdfs:label "1 of n" ; aco:quorumSize 1 ; aco:quorumRole aco:OverrideAuthority ;
+    rdfs:comment "One override authority over the norm's issuer." .
+aco:QuorumTwo   a aco:Quorum ; rdfs:label "2 of n" ; aco:quorumSize 2 ; aco:quorumRole aco:OverrideAuthority ;
+    rdfs:comment "Two distinct override authorities over the norm's issuer." .
+aco:QuorumThree a aco:Quorum ; rdfs:label "3 of n" ; aco:quorumSize 3 ; aco:quorumRole aco:OverrideAuthority ;
+    rdfs:comment "Three distinct override authorities over the norm's issuer." .
 
 aco:Revocation a owl:Class ;
     rdfs:label "Revocation" ; aco:module "Governance" ;
@@ -397,10 +411,10 @@ aco:RiskLevel a owl:Class ;
     rdfs:label "Risk level" ; aco:module "Risk" ;
     rdfs:subClassOf crm:E55_Type ;
     rdfs:comment "The impact class of an action; sets the override quorum and escalation thresholds." .
-aco:Low      a aco:RiskLevel ; rdfs:label "Low" ;      aco:defaultQuorum 1 ; rdfs:comment "Reversible, small impact." .
-aco:Medium   a aco:RiskLevel ; rdfs:label "Medium" ;   aco:defaultQuorum 1 ; rdfs:comment "Moderate impact." .
-aco:High     a aco:RiskLevel ; rdfs:label "High" ;     aco:defaultQuorum 2 ; rdfs:comment "Large or hard-to-reverse impact, such as personal data or large payments." .
-aco:Critical a aco:RiskLevel ; rdfs:label "Critical" ; aco:defaultQuorum 3 ; rdfs:comment "Irreversible impact on many parties." .
+aco:Low      a aco:RiskLevel ; rdfs:label "Low" ;      aco:defaultQuorum aco:QuorumOne ; rdfs:comment "Reversible, small impact." .
+aco:Medium   a aco:RiskLevel ; rdfs:label "Medium" ;   aco:defaultQuorum aco:QuorumOne ; rdfs:comment "Moderate impact." .
+aco:High     a aco:RiskLevel ; rdfs:label "High" ;     aco:defaultQuorum aco:QuorumTwo ; rdfs:comment "Large or hard-to-reverse impact, such as personal data or large payments." .
+aco:Critical a aco:RiskLevel ; rdfs:label "Critical" ; aco:defaultQuorum aco:QuorumThree ; rdfs:comment "Irreversible impact on many parties." .
 
 aco:Reversibility a owl:Class ;
     rdfs:label "Reversibility" ; aco:module "Risk" ;
@@ -443,9 +457,15 @@ aco:refines a owl:ObjectProperty , owl:TransitiveProperty ;
 
 aco:scope a owl:ObjectProperty ;
     rdfs:label "scope" ;
-    rdfs:domain [ owl:unionOf ( aco:Contract aco:RateLimit ) ] ;
-    rdfs:range [ owl:unionOf ( aco:ActionType aco:LimitScope ) ] ;
-    rdfs:comment "On a contract: the action types it judges (default: all); a second authority such as a data owner judges only its own. On a rate limit: whose history is summed (PerAgent or Unit)." .
+    rdfs:domain aco:Contract ;
+    rdfs:range aco:ActionType ;
+    rdfs:comment "The action types a contract judges (default: all). A second authority such as a data owner judges only its own; a child contract's scope must lie within its parent's. Not to be confused with aco:aggregatedOver, which says whose history a rate limit sums." .
+
+aco:aggregatedOver a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "aggregated over" ;
+    rdfs:domain aco:RateLimit ;
+    rdfs:range aco:LimitScope ;
+    rdfs:comment "Whose history a rate limit sums: the agent alone, including budgets it delegated (PerAgent, the default), or all agents of its governance unit together (Unit)." .
 
 aco:designatedContract a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "designated contract" ;
@@ -458,7 +478,7 @@ aco:hasNorm a owl:ObjectProperty ;
     rdfs:subPropertyOf crm:P148_has_component ;
     rdfs:domain aco:Contract ;
     rdfs:range aco:Norm ;
-    rdfs:comment "Clause membership." .
+    rdfs:comment "Clause membership: the norm is a propositional component of the contract. Sub-property of crm:P148_has_component, whose domain and range are crm:E89_Propositional_Object; aco:Contract (via crm:E31_Document and crm:E73_Information_Object) and aco:Norm are both E89." .
 
 aco:concerns a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "concerns" ;
@@ -720,11 +740,11 @@ aco:member a owl:ObjectProperty ;
     rdfs:domain crm:E74_Group ;
     rdfs:comment "A member of a trusted group such as the approved-vendor list." .
 
-aco:destinationOutside a owl:ObjectProperty ;
-    rdfs:label "destination outside" ;
+aco:permittedRegion a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "permitted region" ;
     rdfs:domain aco:DataFlowRule ;
     rdfs:range crm:E53_Place ;
-    rdfs:comment "The rule applies when the destination region lies outside this place. Example: the EU." .
+    rdfs:comment "The place within which the data must stay. A destination counts as inside if it is this place or falls within it (crm:P89_falls_within, transitively). Example: the EU; France falls within the EU, the United States does not." .
 
 aco:from a owl:DatatypeProperty ;
     rdfs:label "from" ; rdfs:domain aco:TimeWindow ;
@@ -765,21 +785,32 @@ aco:maxUses a owl:DatatypeProperty , owl:FunctionalProperty ;
 
 aco:quorumSize a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "quorum size" ; rdfs:domain aco:Quorum ; rdfs:range xsd:positiveInteger ;
-    rdfs:comment "The k of a k-of-n quorum." .
+    rdfs:comment "The k of a k-of-n quorum: the number of distinct humans who must sign. It may not exceed n, the number of eligible approvers (checked by the SHACL shapes when aco:eligibleApprovers is given)." .
 
 aco:quorumRole a owl:ObjectProperty ;
     rdfs:label "quorum role" ; rdfs:domain aco:Quorum ; rdfs:range aco:Role ;
-    rdfs:comment "The role approvers must hold." .
+    rdfs:comment "The role the approvers must hold, with authority over the issuer of the overridden norm. Without aco:eligibleApprovers, its holders are the n of the quorum." .
 
-aco:defaultQuorum a owl:DatatypeProperty , owl:FunctionalProperty ;
-    rdfs:label "default quorum" ; rdfs:domain aco:RiskLevel ; rdfs:range xsd:positiveInteger ;
-    rdfs:comment "Number of approvers an override needs at this risk level." .
+aco:eligibleApprovers a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "eligible approvers" ; rdfs:domain aco:Quorum ; rdfs:range crm:E74_Group ;
+    rdfs:comment "An explicit set of n eligible approvers (a group whose aco:member are humans), for quorums that name their approvers instead of deriving them from a role. Example: the three members of a payments committee for a 2-of-3 quorum." .
+
+aco:defaultQuorum a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "default quorum" ; rdfs:domain aco:RiskLevel ; rdfs:range aco:Quorum ;
+    rdfs:comment "The quorum an override needs at this risk level: 1 of n for low and medium risk, 2 of n for high, 3 of n for critical." .
 
 aco:untrustedJustification a owl:DatatypeProperty ;
     rdfs:label "untrusted justification" ;
     rdfs:domain aco:ApprovalRequest ; rdfs:range xsd:string ;
     aco:crmPath "crminf:I4_Proposition_Set, not an crminf:I2_Belief of the approver; adopted only through crminf:I7_Belief_Adoption" ;
     rdfs:comment "The agent's explanation, shown to approvers but marked as untrusted text." .
+
+aco:hasDataClass a owl:ObjectProperty ;
+    rdfs:label "has data class" ;
+    rdfs:subPropertyOf crm:P2_has_type ;
+    rdfs:domain crm:E73_Information_Object ;
+    rdfs:range aco:DataClass ;
+    rdfs:comment "Assigns a sensitivity or provenance label to a concrete data item, such as a stored file or a message. A data item may carry several labels (for example Internal and Untrusted). Labels come from trusted metadata, never from the LLM; a data item without a label is treated as PersonalData (fail-safe), and every value derived from it inherits its labels. Example: supplier_contacts.csv has data class PersonalData." .
 
 aco:budget a owl:DatatypeProperty ;
     rdfs:label "budget" ;

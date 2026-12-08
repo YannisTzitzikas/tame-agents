@@ -6,7 +6,7 @@ A runnable implementation of the paper's safe wrapper. The LLM is an **untrusted
 pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
-python -m pytest -q         # 196 tests (about 4–5 min with nuXmv; -m "not nuxmv": 188 tests, about 35 s)
+python -m pytest -q         # 206 tests (about 4–5 min with nuXmv; -m "not nuxmv": 198 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -14,7 +14,7 @@ python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (
 
 | Paper | Module | What it does |
 | --- | --- | --- |
-| §5 ACO ontology, CRM alignment (§5.6) | `ontology/aco.ttl`, `acgov/ontology.py` | The full ACO: every class and relation of the paper's Tables 2 and 3 (46 classes, 62 properties), each with a label and a scope note, domains and ranges, disjointness, CRM/CRMdig/CRMinf alignment and Hohfeld annotations. Open vocabularies (action and resource types, data classes, roles, remedies, verdicts, risk levels) are thesauri of CRM E55 Types linked by P127. AI agents are aligned with CRMdig D14 Software, never with E39 Actor. |
+| §5 ACO ontology, CRM alignment (§5.6) | `ontology/aco.ttl`, `acgov/ontology.py` | The full ACO: every class and relation of the paper's Tables 2 and 3 (46 classes, 65 properties; namespace `https://w3id.org/tame/aco#`), each with a label and a scope note, domains and ranges, disjointness, CRM/CRMdig/CRMinf alignment and Hohfeld annotations. Open vocabularies (action and resource types, data classes, roles, remedies, verdicts, risk levels) are thesauri of CRM E55 Types linked by P127. AI agents are aligned with CRMdig D14 Software, never with E39 Actor. |
 | §5.1 structure layer | `ontology/aco-shapes.ttl`, `acgov/shapes.py` | SHACL shapes every contract must satisfy, checked against the ontology: one action type per norm, deadlines on obligations, issuer and parent, well-formed conditions, only prohibitions inviolable, no escalation of inviolable norms. Design-time only (pyshacl). |
 | §5.5 contracts, R1 legibility | `contracts/*.ttl`, `acgov/contracts.py` | Turtle contracts compiled into monitor records; controlled-natural-language rendering produced from the same source. Obligations without deadlines are rejected. |
 | §8 governance plane | `acgov/registry.py` | Contracts signed with Ed25519 and verified on every load; issuer authority checked; agents cannot author contracts (A3); agent manifest (see Findings). |
@@ -169,20 +169,22 @@ Limits:
 
 ## Java port
 
-`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 62 JUnit tests: 46 of the tests above, 3 conformance checks and 13 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
+`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 74 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks) and 22 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
 
 ## Layout
 
 ```
 ontology/aco.ttl        Agent Contract Ontology: classes, relations, scope notes, CRM alignment
-ontology/aco-shapes.ttl SHACL shapes for contracts
+ontology/aco-shapes.ttl SHACL shapes for contracts and quorums
+ontology/directory.ttl  trusted reference data: places (P89 falls within) and data labels (hasDataClass)
+ontology/w3id/.htaccess redirect rules for the permanent namespace https://w3id.org/tame/aco#
 contracts/              L0 constitution, L2 purchasing policy, L4 agent contract, data-owner policy
 acgov/                  model, ontology, contracts, registry, adapters, monitor, overrides,
                         executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, scenario
 demo.py                 end-to-end walkthrough
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
-tests/test_poc.py       50 tests: axioms, principles, attacks, model checking, testing vs. verification
+tests/test_poc.py       51 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 14 tests: abstraction vs. real monitor, nuXmv proofs and mutants
-tests/test_ontology.py  132 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
+tests/test_ontology.py  141 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/
 ```

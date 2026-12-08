@@ -65,7 +65,7 @@ def run_checks(reg: ContractRegistry, ont: Ontology, agent: str) -> list[Finding
                 for m in covering:
                     for pc in m.conditions:
                         if (pc.kind == cond.kind == "RateLimit" and pc.attribute == cond.attribute
-                                and pc.window == cond.window and pc.scope == cond.scope
+                                and pc.window == cond.window and pc.aggregated_over == cond.aggregated_over
                                 and cond.max > pc.max):
                             f.append(Finding("warning", "refinement",
                                              f"{c.id}/{n.id} limit {cond.max} exceeds parent {m.id} {pc.max}"))

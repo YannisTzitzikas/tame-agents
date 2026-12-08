@@ -77,8 +77,55 @@ class OntologyTest {
                 "no parent", new String[]{"aco:refines  :C-Purchasing ;", "", "refine a parent"},
                 "rate limit without maximum", new String[]{"aco:max \"5000\"^^xsd:decimal ;", "", "maximum"},
                 "inviolable but escalated", new String[]{"aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable",
-                        "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Inviolable", "cannot be escalated"});
+                        "aco:hasRemedy aco:Escalate ; aco:hasStrength aco:Inviolable", "cannot be escalated"},
+                "rate limit aggregated with aco:scope", new String[]{"aco:aggregatedOver aco:PerAgent",
+                        "aco:scope aco:PerAgent", "aggregatedOver"},
+                "two permitted regions", new String[]{"aco:permittedRegion :EU", "aco:permittedRegion :EU , :US",
+                        "permitted region"});
         return m.values().stream().map(a -> org.junit.jupiter.params.provider.Arguments.of((Object) a));
+    }
+
+    @Test
+    void noIriIsBothAClassAndAVocabularyTerm() {
+        Resource e55 = G.createResource(Ontology.CRM + "E55_Type");
+        G.listSubjectsWithProperty(RDF.type, OWL.Class).forEachRemaining(c ->
+                assertFalse(c.hasProperty(RDF.type, e55), c.toString()));
+        assertTrue(aco("ToolResource").hasProperty(G.createProperty(Ontology.CRM + "P127_has_broader_term"), aco("Resource")));
+    }
+
+    @Test
+    void contractScopeAndRateLimitAggregationAreSeparateRelations() {
+        assertTrue(aco("scope").hasProperty(RDFS.domain, aco("Contract")));
+        assertTrue(aco("scope").hasProperty(RDFS.range, aco("ActionType")));
+        assertTrue(aco("aggregatedOver").hasProperty(RDFS.domain, aco("RateLimit")));
+        assertTrue(aco("aggregatedOver").hasProperty(RDFS.range, aco("LimitScope")));
+    }
+
+    @Test
+    void riskQuorumsAreKOfNQuorums() {
+        Map<String, Integer> k = Map.of("Low", 1, "Medium", 1, "High", 2, "Critical", 3);
+        k.forEach((risk, size) -> {
+            Resource q = aco(risk).getPropertyResourceValue(G.createProperty(Ontology.ACO + "defaultQuorum"));
+            assertEquals(size, q.getProperty(G.createProperty(Ontology.ACO + "quorumSize")).getInt(), risk);
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 3, 4})
+    void shapesCheckKOfNQuorums(int k) {
+        String q = "@prefix aco: <" + Ontology.ACO + "> .\n@prefix : <" + Ontology.ACME + "> .\n"
+                + ":Q a aco:Quorum ; aco:quorumSize " + k + " ; aco:eligibleApprovers :PaymentsCommittee .\n"
+                + ":PaymentsCommittee aco:member :Alice , :Bob , :Carol .\n";
+        Shapes.Result r = Shapes.validateContract(q);
+        assertEquals(k <= 3, r.conforms(), r.messages().toString());
+    }
+
+    @Test
+    void directoryPlacesAndLabels() {
+        Ontology ont = new Ontology();
+        assertTrue(ont.within("France", "EU") && ont.within("EU", "EU"));
+        assertFalse(ont.within("US", "EU") || ont.within("UNKNOWN", "EU"));
+        assertEquals(new Directories().labels, ont.dataLabels());
     }
 
     @ParameterizedTest

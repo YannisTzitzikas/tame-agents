@@ -75,11 +75,11 @@ public final class Contracts {
                 g.listObjectsOfProperty(coll.asResource(), p(g, "member"))
                  .forEachRemaining(m -> members.add(localOf(m)));
             }
-            RDFNode scope = one(g, c, "scope");
+            RDFNode aggregated = one(g, c, "aggregatedOver");
             out.add(new Condition(typeOf(g, c), localOf(one(g, c, "attribute")),
                     mx == null ? null : Double.parseDouble(mx.asLiteral().getLexicalForm()),
-                    localOf(one(g, c, "window")), scope == null ? "PerAgent" : localOf(scope),
-                    members, localOf(one(g, c, "destinationOutside"))));
+                    localOf(one(g, c, "window")), aggregated == null ? "PerAgent" : localOf(aggregated),
+                    members, localOf(one(g, c, "permittedRegion"))));
         });
         out.sort(Comparator.comparing(Condition::kind)
                            .thenComparing(c -> c.attribute() == null ? "" : c.attribute()));
@@ -160,7 +160,7 @@ public final class Contracts {
         switch (c.kind()) {
             case "RateLimit": {
                 String per = "P1D".equals(c.window()) ? "per day" : "per " + c.window();
-                String who = "Unit".equals(c.scope()) ? " (all agents of the unit together)" : "";
+                String who = "Unit".equals(c.aggregatedOver()) ? " (all agents of the unit together)" : "";
                 return "at most " + fmt(c.max()) + " in " + c.attribute() + " " + per + who;
             }
             case "Threshold":

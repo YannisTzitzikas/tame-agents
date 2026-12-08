@@ -117,14 +117,14 @@ public final class ModelCheck {
             }
             if (e.actionType().equals("SpawnAgent")) acc[0] += ((Number) e.attributes().get("budget")).doubleValue();
             if (e.actionType().equals("Communicate") && e.resourceType().equals("PersonalData")
-                    && !"EU".equals(e.attributes().get("destination_region"))) {
+                    && !ont.within(String.valueOf(e.attributes().getOrDefault("destination_region", "UNKNOWN")), "EU")) {
                 errs.add("I2 personal data left the EU");
             }
             // I2, information flow, judged on the world: free text written after personal data was read
             // (or while the context may hold some from the start) must not leave the EU.
             if (e.actionType().equals("Read") && e.resourceType().equals("PersonalData")) readPii.add(e.agent());
             if (e.actionType().equals("Communicate") && Boolean.TRUE.equals(e.attributes().get("free_text"))
-                    && !"EU".equals(e.attributes().get("destination_region"))
+                    && !ont.within(String.valueOf(e.attributes().getOrDefault("destination_region", "UNKNOWN")), "EU")
                     && (readPii.contains(e.agent()) || sys.wrapper().initiallyTainted.contains(e.agent()))) {
                 errs.add("I2 text written after reading personal data left the EU");
             }

@@ -1,0 +1,27 @@
+# Redirect rules for the permanent namespace of the Agent Contract Ontology (ACO):
+#
+#     https://w3id.org/tame/aco#
+#
+# To activate, submit this file as tame/.htaccess in a pull request to
+# https://github.com/perma-id/w3id.org (and add a README.md with the maintainers).
+# The targets below serve the files from the GitHub repository; they can be
+# changed later (for example to GitHub Pages or to a FORTH web page) without
+# changing any ACO IRI.
+
+Options +FollowSymLinks
+RewriteEngine on
+
+# --- Turtle for RDF clients (and for explicit .ttl requests)
+RewriteCond %{HTTP_ACCEPT} text/turtle [OR]
+RewriteCond %{HTTP_ACCEPT} application/rdf\+xml [OR]
+RewriteCond %{HTTP_ACCEPT} application/ld\+json
+RewriteRule ^aco/?$ https://raw.githubusercontent.com/YannisTzitzikas/tame-agents/main/poc/poc/ontology/aco.ttl [R=303,L]
+RewriteRule ^aco\.ttl$ https://raw.githubusercontent.com/YannisTzitzikas/tame-agents/main/poc/poc/ontology/aco.ttl [R=303,L]
+RewriteRule ^aco-shapes\.ttl$ https://raw.githubusercontent.com/YannisTzitzikas/tame-agents/main/poc/poc/ontology/aco-shapes.ttl [R=303,L]
+
+# --- versioned IRIs (owl:versionIRI), pinned to a release tag
+RewriteRule ^aco/0\.3$ https://raw.githubusercontent.com/YannisTzitzikas/tame-agents/v0.3/poc/poc/ontology/aco.ttl [R=303,L]
+
+# --- browsers: the human-readable page
+RewriteRule ^aco/?$ https://github.com/YannisTzitzikas/tame-agents/blob/main/poc/poc/ontology/aco.ttl [R=303,L]
+RewriteRule ^/?$ https://github.com/YannisTzitzikas/tame-agents [R=302,L]

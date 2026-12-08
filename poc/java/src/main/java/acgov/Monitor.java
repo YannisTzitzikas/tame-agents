@@ -65,7 +65,7 @@ public class Monitor {
             case "RateLimit": {
                 Double amount = term.num(c.attribute());
                 if (amount == null || !"P1D".equals(c.window())) return false;
-                double used = "Unit".equals(c.scope())
+                double used = "Unit".equals(c.aggregatedOver())
                         ? st.get(st.spentUnit, units.get(term.agent()), st.day())
                         : st.get(st.spentAgent, term.agent(), st.day()) + st.get(st.delegated, term.agent(), st.day());
                 return used + amount <= c.max();
@@ -76,8 +76,11 @@ public class Monitor {
             }
             case "Membership":
                 return c.members().contains(term.attr(c.attribute()));
-            case "DataFlowRule":                    // applies when the destination is outside region
-                return !term.attr("destination_region", "UNKNOWN").equals(c.region());
+            case "DataFlowRule": {                  // holds when the destination is NOT within the
+                String key = "destinationRegion".equals(c.attribute()) || c.attribute() == null
+                        ? "destination_region" : c.attribute();
+                return !ont.within(String.valueOf(term.attr(key, "UNKNOWN")), c.region());   // permitted region (P89)
+            }
             default:
                 return false;                       // unknown condition kind: fail-safe
         }
@@ -136,7 +139,7 @@ public class Monitor {
             for (Norm n : c.norms()) {
                 if (n.kind() == NormKind.PERMISSION && n.concerns().equals("Transfer")) {
                     for (Condition cond : n.conditions()) {
-                        if (cond.kind().equals("RateLimit") && cond.scope().equals("PerAgent")) {
+                        if (cond.kind().equals("RateLimit") && cond.aggregatedOver().equals("PerAgent")) {
                             min = min == null ? cond.max() : Math.min(min, cond.max());
                         }
                     }

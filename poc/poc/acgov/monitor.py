@@ -28,6 +28,10 @@ from .registry import ContractRegistry, TrustStore
 from .state import Dynamic
 
 
+# ACO action attributes -> keys of the action term built by the adapters.
+_ATTR_KEY = {"destinationRegion": "destination_region"}
+
+
 class Monitor:
     def __init__(self, ontology: Ontology, registry: ContractRegistry, trust: TrustStore,
                  tcb_key: bytes, units: dict, mutations: frozenset = frozenset()):
@@ -53,7 +57,7 @@ class Monitor:
             amount = term.attr(c.attribute)
             if amount is None or c.window != "P1D":
                 return False
-            if c.scope == "Unit":
+            if c.aggregated_over == "Unit":
                 used = st.spent_unit.get((self.units.get(term.agent), st.day), 0.0)
             else:
                 used = (st.spent_agent.get((term.agent, st.day), 0.0)
@@ -64,8 +68,9 @@ class Monitor:
             return v is not None and v <= c.max
         if c.kind == "Membership":
             return term.attr(c.attribute) in c.members
-        if c.kind == "DataFlowRule":            # applies when the destination is outside region
-            return term.attr("destination_region", "UNKNOWN") != c.region
+        if c.kind == "DataFlowRule":            # holds when the destination is NOT within the
+            place = term.attr(_ATTR_KEY.get(c.attribute or "destinationRegion"), "UNKNOWN")
+            return not self.ont.within(place, c.region)   # permitted region (P89, transitive)
         return False                            # unknown condition kind: fail-safe
 
     def _type_match(self, n: Norm, term: ActionTerm) -> bool:
@@ -115,7 +120,7 @@ class Monitor:
             for n in c.norms:
                 if n.kind is NormKind.PERMISSION and n.concerns == "Transfer":
                     for cond in n.conditions:
-                        if cond.kind == "RateLimit" and cond.scope == "PerAgent":
+                        if cond.kind == "RateLimit" and cond.aggregated_over == "PerAgent":
                             limits.append(cond.max)
         if not limits:
             return None

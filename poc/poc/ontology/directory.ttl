@@ -1,0 +1,30 @@
+@prefix aco:  <https://w3id.org/tame/aco#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix :     <https://example.org/acme#> .
+
+# =====================================================================
+# Trusted reference data of the running example (Acme).
+#
+# Not part of ACO and not a contract: these are facts that the operator
+# maintains and the adapters and the monitor trust, never facts taken from
+# LLM output (hypothesis H2).
+#
+#   * Places, for aco:permittedRegion. A destination is inside a permitted
+#     region if it is that place or falls within it (crm:P89_falls_within,
+#     closed transitively when the ontology is loaded).
+#   * Data labels, for aco:hasDataClass. The adapters' label directory must
+#     agree with them (checked by tests/test_ontology.py). An item without a
+#     label is treated as PersonalData (fail-safe).
+# =====================================================================
+
+# ---------- places -----------------------------------------------------
+:EU      a crm:E53_Place ; rdfs:label "European Union" .
+:France  a crm:E53_Place ; rdfs:label "France"  ; crm:P89_falls_within :EU .
+:Germany a crm:E53_Place ; rdfs:label "Germany" ; crm:P89_falls_within :EU .
+:US      a crm:E53_Place ; rdfs:label "United States" .
+
+# ---------- data items and their labels --------------------------------
+:price_list.pdf        a crm:E73_Information_Object ; aco:hasDataClass aco:Public .
+:invoice_4411.pdf      a crm:E73_Information_Object ; aco:hasDataClass aco:Internal .
+:supplier_contacts.csv a crm:E73_Information_Object ; aco:hasDataClass aco:PersonalData .

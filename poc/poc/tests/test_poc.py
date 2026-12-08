@@ -351,3 +351,13 @@ def test_conventional_tests_miss_bugs_that_verification_catches():
     assert sorted(m for m, c in attacked.items() if not c) == \
         ["exempt_inviolable", "ignore_override_uses", "no_taint"]
     # exhaustive search finds all of them (see test_model_checker_catches_broken_monitors)
+
+
+def test_data_flow_rule_follows_place_containment():
+    """N2/D2 permit personal data only within the EU: France falls within the EU (crm:P89),
+    the US and unknown domains do not (fail-safe)."""
+    for to, expected in [("ap@globex.fr", Verdict.ALLOW), ("ops@evil.us", Verdict.DENY),
+                         ("x@nowhere.example", Verdict.DENY)]:
+        w = build_system().wrapper
+        d = w.submit(AGENT, P("mail.send", to=to, attachments=["supplier_contacts.csv"])).decision
+        assert d.verdict is expected, (to, d)

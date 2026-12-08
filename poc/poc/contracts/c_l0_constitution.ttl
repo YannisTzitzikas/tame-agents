@@ -1,4 +1,4 @@
-@prefix aco: <https://example.org/aco#> .
+@prefix aco: <https://w3id.org/tame/aco#> .
 @prefix :    <https://example.org/acme#> .
 
 # L0 -- Constitution. Broad permission, inviolable governance prohibitions.

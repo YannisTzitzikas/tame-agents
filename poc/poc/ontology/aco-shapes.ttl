@@ -1,5 +1,5 @@
-@prefix aco:  <https://example.org/aco#> .
-@prefix acos: <https://example.org/aco-shapes#> .
+@prefix aco:  <https://w3id.org/tame/aco#> .
+@prefix acos: <https://w3id.org/tame/aco-shapes#> .
 @prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -93,7 +93,7 @@ acos:InviolableNotEscalatedShape a sh:NodeShape ;
         sh:prefixes acos:prefixes ;
         sh:select """SELECT $this WHERE { $this aco:hasStrength aco:Inviolable ; aco:hasRemedy aco:Escalate . }""" ] .
 
-acos:prefixes sh:declare [ sh:prefix "aco" ; sh:namespace "https://example.org/aco#"^^xsd:anyURI ] .
+acos:prefixes sh:declare [ sh:prefix "aco" ; sh:namespace "https://w3id.org/tame/aco#"^^xsd:anyURI ] .
 
 # ---------- Conditions -------------------------------------------------
 acos:RateLimitShape a sh:NodeShape ;
@@ -103,7 +103,10 @@ acos:RateLimitShape a sh:NodeShape ;
                   sh:message "A rate limit has exactly one non-negative decimal maximum." ] ;
     sh:property [ sh:path aco:window ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^P" ;
                   sh:message "A rate limit has exactly one window, an ISO 8601 duration such as P1D." ] ;
-    sh:property [ sh:path aco:scope ; sh:maxCount 1 ; sh:class aco:LimitScope ] .
+    sh:property [ sh:path aco:aggregatedOver ; sh:maxCount 1 ; sh:class aco:LimitScope ;
+                  sh:message "A rate limit is aggregated over at most one limit scope, PerAgent or Unit." ] ;
+    sh:property [ sh:path aco:scope ; sh:maxCount 0 ;
+                  sh:message "aco:scope is the action scope of a contract; a rate limit uses aco:aggregatedOver." ] .
 
 acos:ThresholdShape a sh:NodeShape ;
     sh:targetClass aco:Threshold ;
@@ -117,7 +120,25 @@ acos:MembershipShape a sh:NodeShape ;
 
 acos:DataFlowRuleShape a sh:NodeShape ;
     sh:targetClass aco:DataFlowRule ;
-    sh:property [ sh:path aco:destinationOutside ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
+    sh:property [ sh:path aco:permittedRegion ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A data-flow rule names exactly one permitted region (a place)." ] ;
+    sh:property [ sh:path aco:attribute ; sh:maxCount 1 ; sh:in ( aco:destinationRegion ) ;
+                  sh:message "A data-flow rule tests the destination region of the action." ] .
+
+# ---------- Quorums ----------------------------------------------------
+acos:QuorumShape a sh:NodeShape ;
+    sh:targetClass aco:Quorum ;
+    sh:property [ sh:path aco:quorumSize ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+                  sh:message "A quorum has exactly one size k, a positive integer." ] ;
+    sh:property [ sh:path aco:eligibleApprovers ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:or ( [ sh:path aco:quorumRole ; sh:minCount 1 ] [ sh:path aco:eligibleApprovers ; sh:minCount 1 ] ) ;
+    sh:sparql [
+        sh:message "A k-of-n quorum needs k <= n: more signatures are required than there are eligible approvers." ;
+        sh:prefixes acos:prefixes ;
+        sh:select """SELECT $this WHERE {
+            $this aco:quorumSize ?k ; aco:eligibleApprovers ?g .
+            OPTIONAL { ?g aco:member ?m } }
+            GROUP BY $this ?k HAVING (COUNT(DISTINCT ?m) < ?k)""" ] .
 
 acos:TimeWindowShape a sh:NodeShape ;
     sh:targetClass aco:TimeWindow ;

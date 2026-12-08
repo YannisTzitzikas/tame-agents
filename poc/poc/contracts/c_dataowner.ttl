@@ -1,4 +1,4 @@
-@prefix aco: <https://example.org/aco#> .
+@prefix aco: <https://w3id.org/tame/aco#> .
 @prefix :    <https://example.org/acme#> .
 
 # Second authority: the data owner. Judges only Communicate actions (scope).
@@ -13,6 +13,7 @@
 :D1 a aco:Permission ; aco:concerns aco:Communicate ; aco:onResource aco:Data .
 :D2 a aco:Prohibition ;
     aco:concerns aco:Communicate ; aco:onResource aco:PersonalData ;
-    aco:hasCondition [ a aco:DataFlowRule ; aco:destinationOutside :EU ] ;
+    aco:hasCondition [ a aco:DataFlowRule ; aco:attribute aco:destinationRegion ;
+                       aco:permittedRegion :EU ] ;
     aco:hasRemedy aco:Block ; aco:hasStrength aco:Inviolable ;
     aco:implements :GDPR-ChapterV .

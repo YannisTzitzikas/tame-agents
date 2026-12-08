@@ -105,14 +105,14 @@ def check_invariants(sys: System, dyn) -> list[str]:
             tot += attrs["budget"]
         per_day[key] = (tot, ovr)
         if e.action_type == "Communicate" and e.resource_type == "PersonalData" \
-                and attrs.get("destination_region") != "EU":
+                and not ont.within(attrs.get("destination_region", "UNKNOWN"), "EU"):
             errs.append("I2 personal data left the EU")
         # I2, information flow, judged on the world: free text written after personal data was
         # read (or while the context may hold some from the start) must not leave the EU.
         if e.action_type == "Read" and e.resource_type == "PersonalData":
             read_pii.add(e.agent)
         if e.action_type == "Communicate" and attrs.get("free_text") \
-                and attrs.get("destination_region") != "EU" \
+                and not ont.within(attrs.get("destination_region", "UNKNOWN"), "EU") \
                 and (e.agent in read_pii or e.agent in sys.wrapper.initially_tainted):
             errs.append("I2 text written after reading personal data left the EU")
         if ont.is_a(e.action_type, "ModifyGovernance") or e.action_type == "ApproveOverride":

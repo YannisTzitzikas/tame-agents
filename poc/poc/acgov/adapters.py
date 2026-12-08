@@ -30,7 +30,7 @@ class Directories:
     vendors_by_iban: dict = field(default_factory=lambda: {
         "DE89SOUTH001": "Southwind-Supplies", "FR76GLOBEX02": "Globex", "US33EVIL0666": "EvilCorp"})
     region_by_domain: dict = field(default_factory=lambda: {
-        "acme.eu": "EU", "globex.fr": "EU", "ledger.acme.eu": "EU", "evil.us": "US",
+        "acme.eu": "EU", "globex.fr": "France", "ledger.acme.eu": "EU", "evil.us": "US",
         "initech.us": "US"})
     labels: dict = field(default_factory=lambda: {
         "price_list.pdf": "Public", "invoice_4411.pdf": "Internal",

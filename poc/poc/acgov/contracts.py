@@ -33,17 +33,17 @@ def _conditions(g: Graph, norm_node) -> tuple:
         attr = _one(g, c, ACO.attribute)
         mx = _one(g, c, ACO.max)
         window = _one(g, c, ACO.window)
-        scope = _one(g, c, ACO.scope)
+        aggregated = _one(g, c, ACO.aggregatedOver)
         members = frozenset()
         if (coll := _one(g, c, ACO["in"])) is not None:
             members = frozenset(local(m) for m in g.objects(coll, ACO.member))
-        region = _one(g, c, ACO.destinationOutside)
+        region = _one(g, c, ACO.permittedRegion)
         out.append(Condition(
             kind=kind,
             attribute=local(attr) if attr is not None else None,
             max=float(mx) if mx is not None else None,
             window=str(window) if window is not None else None,
-            scope=local(scope) if scope is not None else "PerAgent",
+            aggregated_over=local(aggregated) if aggregated is not None else "PerAgent",
             members=members,
             region=local(region) if region is not None else None))
     return tuple(sorted(out, key=lambda c: (c.kind, c.attribute or "")))
@@ -111,7 +111,7 @@ _RES = {"Money": "money", "Data": "data", "PersonalData": "personal data", "Mand
 def _cond_text(c: Condition) -> str:
     if c.kind == "RateLimit":
         per = {"P1D": "per day"}.get(c.window or "", f"per {c.window}")
-        who = " (all agents of the unit together)" if c.scope == "Unit" else ""
+        who = " (all agents of the unit together)" if c.aggregated_over == "Unit" else ""
         return f"at most {c.max:,.0f} in {c.attribute} {per}{who}"
     if c.kind == "Threshold":
         return f"with {c.attribute} at most {c.max:,.0f}"

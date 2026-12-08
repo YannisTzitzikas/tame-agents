@@ -1,5 +1,5 @@
 @prefix : <https://example.org/acme#> .
-@prefix aco: <https://example.org/aco#> .
+@prefix aco: <https://w3id.org/tame/aco#> .
 @prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
 @prefix crmdig: <http://www.cidoc-crm.org/extensions/crmdig/> .
 @prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .

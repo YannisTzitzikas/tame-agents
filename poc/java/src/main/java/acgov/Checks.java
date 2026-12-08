@@ -85,7 +85,7 @@ public final class Checks {
                         for (Condition pc : m.conditions()) {
                             if (pc.kind().equals("RateLimit") && cond.kind().equals("RateLimit")
                                     && Objects.equals(pc.attribute(), cond.attribute()) && Objects.equals(pc.window(), cond.window())
-                                    && pc.scope().equals(cond.scope()) && cond.max() > pc.max()) {
+                                    && pc.aggregatedOver().equals(cond.aggregatedOver()) && cond.max() > pc.max()) {
                                 f.add(new Finding("warning", "refinement", c.id() + "/" + n.id() + " limit "
                                         + cond.max() + " exceeds parent " + m.id() + " " + pc.max()));
                             }
