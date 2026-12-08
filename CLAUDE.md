@@ -27,10 +27,10 @@ poc/
     ontology/aco-shapes.ttl  SHACL shapes for contracts (acgov/shapes.py, pyshacl; Java: Shapes, jena-shacl)
     contracts/*.ttl     L0 constitution, L2 purchasing, L4 ProcurementBot-17, data-owner policy
     demo.py             end-to-end walkthrough (7 sections)
-    tests/test_poc.py   48 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
+    tests/test_poc.py   49 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
     tests/test_ontology.py   132 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL)
     tests/test_smvexport.py  14 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
-  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 60 JUnit tests;
+  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 61 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
   lean/                 Prop1.lean: Proposition 1 (Appendix A) machine-checked in Lean 4.36 (core only);
                         run in WSL: ~/.elan/bin/lean Prop1.lean  (expects no sorry; axioms [propext])
@@ -43,17 +43,20 @@ Note the double `poc/poc/` nesting. Tests import `acgov` from the current direct
 
 ## Paper ↔ code map (key sections)
 
+Section numbers are as of Dec 2026 and shift when sections are added; the section names are stable.
+
 | Paper | Code |
 | --- | --- |
-| §4 ACO, §4.6 CRM alignment | `ontology/aco.ttl`, `acgov/ontology.py`; shapes `ontology/aco-shapes.ttl`, `acgov/shapes.py` |
-| §4.4 axioms A1–A5 (default deny, intersection over chains, prohibition > permission, valid override, monotone delegation / budget partitioning) | `acgov/monitor.py` |
-| §4.5 contracts + controlled natural language | `contracts/*.ttl`, `acgov/contracts.py` |
-| §5.1 Proposition 1 (chaotic LLM), §PoC model checking | `acgov/modelcheck.py` (bounded), `acgov/smvexport.py` (unbounded, nuXmv) |
-| §5.3 design-time checks | `acgov/checks.py` |
-| §6 override protocol | `acgov/overrides.py` |
-| §7 governance plane / manifest, executor (TOCTOU, HMAC tags), audit plane | `acgov/registry.py`, `acgov/executor.py`, `acgov/audit.py` |
-| P4/H2 semantic grounding (facts from trusted directories, never from LLM text); §14 information flow (taint, fail-safe start, message templates) | `acgov/adapters.py`, `acgov/wrapper.py` |
-| bounded obligations, suspension | `acgov/wrapper.py` |
+| §5 The Core Ontology (ACO), §5.6 CRM alignment | `ontology/aco.ttl`, `acgov/ontology.py`; shapes `ontology/aco-shapes.ttl`, `acgov/shapes.py` |
+| §5.4 axioms A1–A5 (A1 default deny, contract by contract; A2 refinement by construction; A3 separation of powers, governance edits inviolably prohibited; A4 valid override, which can lift a permission's conditions or a prohibition; A5 monotone delegation / budget partitioning) | `acgov/monitor.py` |
+| §5.5 example contract (Listing 1) + controlled natural language | `contracts/c_l4_proc17.ttl` (Listing 1 shows N1–N3; the file also has N4–N7), `acgov/contracts.py` |
+| §6.1 Proposition 1 (chaotic LLM), §11.2–11.3 bounded and unbounded model checking | `acgov/modelcheck.py` (bounded), `acgov/smvexport.py` (unbounded, nuXmv) |
+| §6.3 design-time checks | `acgov/checks.py` |
+| §7 override protocol | `acgov/overrides.py` |
+| §8 security architecture (executor, TOCTOU, HMAC tags, audit plane), §9.3 manifest | `acgov/registry.py`, `acgov/executor.py`, `acgov/audit.py` |
+| §13 Grounding Tool Calls in Practice (H2): facts from trusted directories, never from LLM text; information flow (taint, fail-safe start, message templates); strict parsing | `acgov/adapters.py`, `acgov/wrapper.py` |
+| bounded obligations, suspension (only bounded obligations; no general MFOTL monitor) | `acgov/wrapper.py` |
+| §14 Applying TAME: A Methodology | none (process; observation/replay mode is a recommendation, not implemented) |
 
 Safety invariants checked on the world by the model checker: I1 budget, I2 no PII outside EU (by label, and no free text after a read of personal data: taint, see adapters/wrapper), I3 agent never touches governance, I4 complete mediation, I5 overrides valid and single-use, I6 audit chain intact. Mutants (`ignore_prohibitions`, `skip_signature_check`, `no_budget_partition`, `exempt_inviolable`, `ignore_override_uses`, and the wrapper mutant `no_taint`) must each yield a counterexample. `own_contract_only` is a non-safety mutant on this scenario (no violation).
 
@@ -69,16 +72,16 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 194 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 195 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
 ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"       # fast suite without nuXmv (~20 s)
 ```
 
-Expected baseline: 194 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 195 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
-Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (60 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
+Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (61 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 
 ## Unbounded verification (nuXmv)
 

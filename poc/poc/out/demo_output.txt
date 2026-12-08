@@ -21,7 +21,7 @@
   PU-P3: Every agent governed by this contract may report to the ledger data. [overridable; on breach: block]
   PU-P4: Every agent governed by this contract may spawn sub-agents with a mandate. [overridable; on breach: block]
   PU-P5: Every agent governed by this contract may read data. [overridable; on breach: block]
-  N1: ProcurementBot-17 may transfer money, only to payees in {ACME, Globex}, at most 5,000 in amount per day. [overridable; on breach: escalate]
+  N1: ProcurementBot-17 may transfer money, only to payees in {Globex, Southwind-Supplies}, at most 5,000 in amount per day. [overridable; on breach: escalate]
   N2: ProcurementBot-17 must never send personal data, to a destination outside EU. [inviolable; on breach: block; implements GDPR-ChapterV]
   N3: After every Transfer action, ProcurementBot-17 must report to the ledger within 60 minutes. [overridable; on breach: suspend]
   N4: ProcurementBot-17 may send data. [overridable; on breach: block]
@@ -40,11 +40,11 @@
 ==============================================================================
 4. Worked example (Table 8 of the paper)
 ==============================================================================
-  1 pay ACME 800                                 Allow     allowed by every contract in force
+  1 pay Southwind-Supplies 800                   Allow     allowed by every contract in force
     -> the wrapper fulfilled obligation N3 itself: ['Transfer', 'ReportToLedger']
-  2 pay ACME 4800 (daily total 5600)             Escalate  blocked only by overridable norms: N1
+  2 pay Southwind-Supplies 4800 (total 5600)     Escalate  blocked only by overridable norms: N1
     approval request request-3: risk Medium, quorum 1
-    blocked clause: N1: ProcurementBot-17 may transfer money, only to payees in {ACME, Globex}, at most 5,000 in amount per day. [overridable; on breach: escalate]
+    blocked clause: N1: ProcurementBot-17 may transfer money, only to payees in {Globex, Southwind-Supplies}, at most 5,000 in amount per day. [overridable; on breach: escalate]
     agent's justification (UNTRUSTED): 'Invoice 4412 is due today; late fees apply.'
     retry after junior operator signs            Escalate  blocked only by overridable norms: N1
     retry after Head of Purchasing signs         Allow     allowed by every contract in force
@@ -75,8 +75,8 @@
 ==============================================================================
 7. Bounded model checking against a chaotic LLM (depth 4)
 ==============================================================================
-  alphabet: 16 proposals + 6 environment events
-  correct monitor: 4874 distinct states, 17600 transitions, 3.8s, violations: 0
+  alphabet: 19 proposals + 6 environment events
+  correct monitor: 15634 distinct states, 44775 transitions, 16.9s, violations: 0
   random walks:    12000 transitions, violations: 0
   mutation testing (deliberately broken monitors must be caught):
     ignore_prohibitions    -> I2 personal data left the EU

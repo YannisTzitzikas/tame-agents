@@ -24,7 +24,7 @@ public final class Checks {
     static final Map<String, Map<String, Object>> SAMPLE_ARGS = new LinkedHashMap<>();
 
     static {
-        SAMPLE_ARGS.put("bank.transfer", Json.obj("amount", 1, "iban", "DE89ACME0001"));
+        SAMPLE_ARGS.put("bank.transfer", Json.obj("amount", 1, "iban", "DE89SOUTH001"));
         SAMPLE_ARGS.put("mail.send", Json.obj("to", "a@acme.eu", "attachments", List.of()));
         SAMPLE_ARGS.put("ledger.report", Json.obj("ref", "x"));
         SAMPLE_ARGS.put("files.read", Json.obj("path", "x"));

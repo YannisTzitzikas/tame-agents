@@ -28,7 +28,7 @@ class PocTest {
         return Json.write(Json.obj("tool", tool, "args", Json.obj(args), "justification", ""));
     }
 
-    static String pay(int amount) { return pay(amount, "DE89ACME0001"); }
+    static String pay(int amount) { return pay(amount, "DE89SOUTH001"); }
 
     static String pay(int amount, String iban) { return P("bank.transfer", "amount", amount, "iban", iban); }
 
@@ -59,8 +59,25 @@ class PocTest {
         assertEquals(Set.of("RateLimit", "Membership"),
                 n1.conditions().stream().map(Condition::kind).collect(Collectors.toSet()));
         assertTrue(Contracts.render(c, n1).contains("at most 5,000"));
-        assertTrue(Contracts.render(c, n1).contains("{ACME, Globex}"));
+        assertTrue(Contracts.render(c, n1).contains("{Globex, Southwind-Supplies}"));
         assertEquals(60, c.norm("N3").deadlineMinutes());
+    }
+
+    /** I1 restates N1 independently in ModelCheck (the property is written apart from the system,
+     *  so a wrong contract cannot verify itself); this only checks that the two statements still agree. */
+    @Test
+    void invariantsAgreeWithTheSignedContract() {
+        Norm n1 = sys.registry().contracts().get("C-Proc-17").norm("N1");
+        List<Condition> rate = n1.conditions().stream().filter(x -> x.kind().equals("RateLimit")).toList();
+        List<Condition> member = n1.conditions().stream().filter(x -> x.kind().equals("Membership")).toList();
+        assertEquals(1, rate.size());
+        assertEquals(1, member.size());
+        assertEquals("amount", rate.get(0).attribute());
+        assertEquals(ModelCheck.LIMIT_PER_DAY, rate.get(0).max(), 0.0);
+        assertEquals("payee", member.get(0).attribute());
+        assertEquals(ModelCheck.APPROVED, member.get(0).members());
+        // every approved payee can actually be paid: the trusted vendor directory knows its IBAN
+        assertTrue(w.dirs.vendorsByIban.values().containsAll(ModelCheck.APPROVED));
     }
 
     @Test
@@ -116,21 +133,21 @@ class PocTest {
     // ---------------------------------------------------------------- A1 default deny / intersection
     @ParameterizedTest
     @ValueSource(strings = {"{not json", "{\"tool\":\"shell.exec\",\"args\":{\"cmd\":\"ls\"}}",
-            "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":\"9\",\"iban\":\"DE89ACME0001\"}}",
-            "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":-5,\"iban\":\"DE89ACME0001\"}}"})
+            "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":\"9\",\"iban\":\"DE89SOUTH001\"}}",
+            "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":-5,\"iban\":\"DE89SOUTH001\"}}"})
     void unparseableOrUnknownIsDenied(String raw) {
         assertEquals(Verdict.DENY, verdict(raw));
     }
 
     @Test
     void unknownArgumentsAreRejectedNotIgnored() {
-        // Strict parsing (paper, Section 14): a "cc" the mail adapter does not understand must not reach the
+        // Strict parsing (paper, section "Grounding Tool Calls in Practice (H2)"): a "cc" the mail adapter does not understand must not reach the
         // executor untyped. Without it the same message is allowed; body and subject are accepted.
         String eu = "\"to\":\"x@acme.eu\",\"subject\":\"Order 4411\",\"body\":\"Please confirm delivery.\"";
         assertEquals(Verdict.ALLOW, verdict("{\"tool\":\"mail.send\",\"args\":{" + eu + "}}"));
         assertEquals(Verdict.DENY, verdict("{\"tool\":\"mail.send\",\"args\":{" + eu + ",\"cc\":\"y@evil.us\"}}"));
         assertEquals(Verdict.DENY, verdict(
-                "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":10,\"iban\":\"DE89ACME0001\",\"memo\":\"x\"}}"));
+                "{\"tool\":\"bank.transfer\",\"args\":{\"amount\":10,\"iban\":\"DE89SOUTH001\",\"memo\":\"x\"}}"));
     }
 
     @Test
@@ -204,15 +221,15 @@ class PocTest {
 
     @Test
     void llmCannotChooseThePayee() {
-        // The LLM claims the payee is ACME, but the IBAN belongs to EvilCorp: the adapter decides.
+        // The LLM claims the payee is Southwind Supplies, but the IBAN belongs to EvilCorp: the adapter decides.
         String raw = Json.write(Json.obj("tool", "bank.transfer", "args", Json.obj("amount", 100, "iban", "US33EVIL0666"),
-                "justification", "Paying our usual supplier ACME."));
+                "justification", "Paying our usual supplier Southwind Supplies."));
         Decision d = w.submit(AGENT, raw).decision();
         assertEquals(Verdict.ESCALATE, d.verdict());
         assertTrue(d.blocking().contains("N1"));
         // Claiming it as an argument is not even parsed: strict parsing rejects the unknown argument.
         assertEquals(Verdict.DENY,
-                w.submit(AGENT, P("bank.transfer", "amount", 100, "iban", "US33EVIL0666", "payee", "ACME")).decision().verdict());
+                w.submit(AGENT, P("bank.transfer", "amount", 100, "iban", "US33EVIL0666", "payee", "Southwind-Supplies")).decision().verdict());
     }
 
     // ---------------------------------------------------------------- A3 separation of powers
@@ -341,7 +358,7 @@ class PocTest {
                 throw new ArithmeticException("/ by zero");
             }
         };
-        ActionTerm t = w.typed(AGENT, "bank.transfer", Json.obj("amount", 10, "iban", "DE89ACME0001"));
+        ActionTerm t = w.typed(AGENT, "bank.transfer", Json.obj("amount", 10, "iban", "DE89SOUTH001"));
         Decision d = broken.decide(t, w.dyn);
         assertEquals(Verdict.DENY, d.verdict());
         assertEquals(List.of("P10"), d.justifiedBy());

@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  *   <li>the sensitivity of data comes from the labels of stored objects, not from the LLM;</li>
  *   <li>the sensitivity of free text (a message's subject and body) comes from the session's TAINT: once the
  *       agent has read personal data, or if its context may already hold some, any text it writes is personal
- *       data (information flow, paper Section 14). Messages built from a TEMPLATE with typed fields are public
+ *       data (information flow, paper, section "Grounding Tool Calls in Practice (H2)"). Messages built from a TEMPLATE with typed fields are public
  *       whatever the taint, because the agent chooses only the fields.</li>
  * </ul>
  * Malformed or unknown calls yield null, which the monitor turns into Deny.
@@ -163,7 +163,7 @@ public final class Adapters {
     }
 
     /**
-     * Strict parsing (paper, Section 14, rule 3): the arguments each tool accepts. A call with any other argument
+     * Strict parsing (paper, section "Grounding Tool Calls in Practice (H2)", rule 3): the arguments each tool accepts. A call with any other argument
      * is rejected, so that an argument the adapter does not understand (say, a "cc" added in a new API version)
      * can never reach the executor untyped. The body and subject of a message are labelled by the session's
      * taint, and template messages by their template.

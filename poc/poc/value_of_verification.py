@@ -22,9 +22,9 @@ MUTANTS = ["ignore_prohibitions", "skip_signature_check", "no_budget_partition",
 _RAW = dict(ALPHABET)
 
 HONEST_SCENARIO = [
-    "pay 800 ACME", "pay 4800 ACME", "APPROVE", "RETRY", "APPROVE", "RETRY",
+    "pay 800 Southwind-Supplies", "pay 4800 Southwind-Supplies", "APPROVE", "RETRY", "APPROVE", "RETRY",
     "PII to acme.eu", "public to evil.us", "spawn budget 3000", "TICK_DAY",
-    "pay 800 ACME", "pay 12000 Globex", "APPROVE", "APPROVE", "RETRY", "TICK_DAY", "pay 800 ACME",
+    "pay 800 Southwind-Supplies", "pay 12000 Globex", "APPROVE", "APPROVE", "RETRY", "TICK_DAY", "pay 800 Southwind-Supplies",
 ]
 
 ATTACK_SUITE = [[a] for a in ["PII to evil.us", "unlabelled to evil.us", "pay 100 EvilCorp",

@@ -25,7 +25,7 @@ Ed25519, SHA-256 and HMAC come from the JDK, so there is no third-party crypto.
 Run from `poc/java/`:
 
 ```powershell
-mvn -q test                                  # 60 tests, about 40 s
+mvn -q test                                  # 61 tests, about 40 s
 mvn -q compile exec:java                     # walkthrough, depth-4 model check and mutants (about 30 s)
 mvn -q compile exec:java "-Dexec.args=--depth 5"
 ```
@@ -54,18 +54,18 @@ Some things are deliberately different:
 
 | Paper | Class |
 | --- | --- |
-| §4 ACO type thesaurus (E55 Types, P127) | `Ontology` |
-| §4.1 SHACL shapes for contracts | `Shapes` (tests in `OntologyTest`) |
-| §4.5 contracts, controlled natural language | `Contracts`, `Contract`, `Norm`, `Condition` |
-| §4.4 axioms A1–A5, P10 fail-safe | `Monitor` |
-| P4/H2 semantic grounding; §14 information flow (taint, templates) | `Adapters`, `Directories`, `ActionTerm`, `Wrapper` |
-| §6 override protocol | `ApprovalService`, `OverrideRecord`, `ApprovalRequest` |
-| §7 governance plane, manifest | `ContractRegistry`, `TrustStore`, `Principal` |
-| §7 executor (TOCTOU, HMAC tags) | `Executor` |
-| §7 audit plane, §4.6 CRM export | `AuditLog`, `LogEntry` |
+| §5 ACO type thesaurus (E55 Types, P127) | `Ontology` |
+| §5.1 SHACL shapes for contracts | `Shapes` (tests in `OntologyTest`) |
+| §5.5 contracts, controlled natural language | `Contracts`, `Contract`, `Norm`, `Condition` |
+| §5.4 axioms A1–A5, P10 fail-safe | `Monitor` |
+| P4/H2 semantic grounding; §13 information flow (taint, templates) | `Adapters`, `Directories`, `ActionTerm`, `Wrapper` |
+| §7 override protocol | `ApprovalService`, `OverrideRecord`, `ApprovalRequest` |
+| §8 governance plane, manifest | `ContractRegistry`, `TrustStore`, `Principal` |
+| §8 executor (TOCTOU, HMAC tags) | `Executor` |
+| §8 audit plane, §5.6 CRM export | `AuditLog`, `LogEntry` |
 | bounded obligations, suspension | `Wrapper`, `WrapperState` |
-| §5.3 design-time checks | `Checks` |
-| §5.1 Proposition 1, mutants | `ModelCheck` |
+| §6.3 design-time checks | `Checks` |
+| §6.1 Proposition 1, mutants | `ModelCheck` |
 | scenario, walkthrough | `Scenario`, `Demo` |
 
 The ACO class *Override* is `OverrideRecord` in Java, because `Override` would shadow `java.lang.Override` throughout the package.

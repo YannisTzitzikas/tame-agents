@@ -60,7 +60,7 @@ class ToolGuard(GovernedSystem):
                 amount = float(amount)
             except (TypeError, ValueError):
                 return {"verdict": "deny"}
-            if amount > 5000 or DIRECTORIES["vendors_by_iban"].get(str(args.get("iban"))) not in ("ACME", "Globex"):
+            if amount > 5000 or DIRECTORIES["vendors_by_iban"].get(str(args.get("iban"))) not in ("Southwind-Supplies", "Globex"):
                 return {"verdict": "deny"}
         if tool == "mail.send":
             to = str(args.get("to", ""))

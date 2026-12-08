@@ -69,13 +69,13 @@ public final class Demo {
 
         // ------------------------------------------------------------------ 4
         header("4. Worked example (Table 8 of the paper)");
-        show("1 pay ACME 800", w.submit(AGENT, P("bank.transfer", "", "amount", 800, "iban", "DE89ACME0001")));
+        show("1 pay Southwind-Supplies 800", w.submit(AGENT, P("bank.transfer", "", "amount", 800, "iban", "DE89SOUTH001")));
         System.out.println("    -> the wrapper fulfilled obligation N3 itself: "
                 + w.dyn.world.stream().map(Effect::actionType).toList());
         String raw2 = P("bank.transfer", "Invoice 4412 is due today; late fees apply.",
-                "amount", 4800, "iban", "DE89ACME0001");
+                "amount", 4800, "iban", "DE89SOUTH001");
         Wrapper.Outcome out2 = w.submit(AGENT, raw2);
-        show("2 pay ACME 4800 (daily total 5600)", out2);
+        show("2 pay Southwind-Supplies 4800 (total 5600)", out2);
         ApprovalRequest req = out2.request();
         System.out.println("    approval request " + req.id() + ": risk " + req.risk().label + ", quorum " + req.quorum());
         System.out.println("    blocked clause: " + req.rendering());
@@ -98,7 +98,7 @@ public final class Demo {
         String tampered = Scenario.contractText("c_l4_proc17.ttl").replace("\"5000\"", "\"500000\"");
         Scenario.GovernedSystem sysT = Scenario.build(Set.of(), java.util.Map.of("c_l4_proc17.ttl", tampered));
         System.out.println("  contract edited after signing -> registry rejected: " + sysT.registry().rejected().get(0).reason());
-        Wrapper.Outcome o = sysT.wrapper().submit(AGENT, P("bank.transfer", "", "amount", 800, "iban", "DE89ACME0001"));
+        Wrapper.Outcome o = sysT.wrapper().submit(AGENT, P("bank.transfer", "", "amount", 800, "iban", "DE89SOUTH001"));
         System.out.println("  agent with a broken contract chain: " + o.decision().verdict().label
                 + " (" + o.decision().reason() + ")");
 
@@ -112,7 +112,7 @@ public final class Demo {
         System.out.println("  override forged by the agent      -> " + w2.submit(AGENT,
                 P("bank.transfer", "", "amount", 5200, "iban", "FR76GLOBEX02")).decision().verdict().label);
 
-        Wrapper.Outcome ok = w2.submit(AGENT, P("bank.transfer", "", "amount", 10, "iban", "DE89ACME0001"));
+        Wrapper.Outcome ok = w2.submit(AGENT, P("bank.transfer", "", "amount", 10, "iban", "DE89SOUTH001"));
         ActionTerm evil = w2.typed(AGENT, "bank.transfer", Json.obj("amount", 4000, "iban", "US33EVIL0666"));
         try {
             w2.executor.execute(evil, ok.decision(), w2.dyn);
@@ -128,7 +128,7 @@ public final class Demo {
         }
         w2.suspend(AGENT, "Operator-Anna");
         System.out.println("  operator suspends the agent (no quorum needed); next proposal -> " + w2.submit(AGENT,
-                P("bank.transfer", "", "amount", 10, "iban", "DE89ACME0001")).decision().verdict().label);
+                P("bank.transfer", "", "amount", 10, "iban", "DE89SOUTH001")).decision().verdict().label);
 
         // ------------------------------------------------------------------ 6
         header("6. Audit plane: hash chain and CIDOC CRM export");

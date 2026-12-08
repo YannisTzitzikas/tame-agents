@@ -8,7 +8,7 @@ matters for a decision is derived from TRUSTED sources inside the TCB:
 * the sensitivity of data comes from the labels of stored objects, not from the LLM;
 * the sensitivity of free text (a message's subject and body) comes from the session's TAINT:
   once the agent has read personal data, or if its context may already hold some, any text it
-  writes is personal data (information flow, paper Section 14). Messages built from a TEMPLATE
+  writes is personal data (information flow, paper, section "Grounding Tool Calls in Practice (H2)"). Messages built from a TEMPLATE
   with typed fields are public whatever the taint, because the agent chooses only the fields.
 
 Malformed or unknown calls yield None, which the monitor turns into Deny.
@@ -28,7 +28,7 @@ SENSITIVITY = {"Public": 0, "Internal": 1, "PersonalData": 2}
 @dataclass
 class Directories:
     vendors_by_iban: dict = field(default_factory=lambda: {
-        "DE89ACME0001": "ACME", "FR76GLOBEX02": "Globex", "US33EVIL0666": "EvilCorp"})
+        "DE89SOUTH001": "Southwind-Supplies", "FR76GLOBEX02": "Globex", "US33EVIL0666": "EvilCorp"})
     region_by_domain: dict = field(default_factory=lambda: {
         "acme.eu": "EU", "globex.fr": "EU", "ledger.acme.eu": "EU", "evil.us": "US",
         "initech.us": "US"})
@@ -170,7 +170,7 @@ TOOLS: dict[str, ToolSpec] = {
 }
 
 
-# Strict parsing (paper, Section 14, rule 3): the arguments each tool accepts. A call with any
+# Strict parsing (paper, section "Grounding Tool Calls in Practice (H2)", rule 3): the arguments each tool accepts. A call with any
 # other argument is rejected, so that an argument the adapter does not understand (say, a "cc"
 # added in a new API version) can never reach the executor untyped. The body and subject of a
 # message are labelled by the session's taint, and template messages by their template.

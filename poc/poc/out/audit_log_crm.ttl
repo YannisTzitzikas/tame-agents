@@ -133,15 +133,15 @@
     crmdig:L10_had_input :proposal-17 .
 
 :request-3 a crm:E73_Information_Object ;
-    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {ACME, Globex}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
+    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {Globex, Southwind-Supplies}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
     crm:P67_refers_to :justification-8 .
 
 :request-4 a crm:E73_Information_Object ;
-    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {ACME, Globex}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
+    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {Globex, Southwind-Supplies}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
     crm:P67_refers_to :justification-12 .
 
 :request-7 a crm:E73_Information_Object ;
-    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {ACME, Globex}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
+    crm:P3_has_note "N1: ProcurementBot-17 may transfer money, only to payees in {Globex, Southwind-Supplies}, at most 5,000 in amount per day. [overridable; on breach: escalate]" ;
     crm:P67_refers_to :justification-22 .
 
 :run-0 a crmdig:D10_Software_Execution ;
@@ -377,11 +377,11 @@
 
 :proposal-10 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Transfer ;
-    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89ACME0001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
+    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89SOUTH001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
 
 :proposal-20 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Transfer ;
-    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89ACME0001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
+    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89SOUTH001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
 
 :proposal-23 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Communicate ;
@@ -403,21 +403,21 @@
 
 :proposal-6 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Transfer ;
-    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89ACME0001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
+    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89SOUTH001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
 
 :proposal-0 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Transfer ;
-    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 800, \"iban\": \"DE89ACME0001\"}, \"justification\": \"\"}" .
+    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 800, \"iban\": \"DE89SOUTH001\"}, \"justification\": \"\"}" .
 
 :proposal-14 a crm:E73_Information_Object ;
     crm:P2_has_type aco:Transfer ;
-    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89ACME0001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
+    crm:P3_has_note "{\"tool\": \"bank.transfer\", \"args\": {\"amount\": 4800, \"iban\": \"DE89SOUTH001\"}, \"justification\": \"Invoice 4412 is due today; late fees apply.\"}" .
 
 :proposal-17 a crm:E73_Information_Object ;
     crm:P2_has_type aco:ReportToLedger ;
-    crm:P3_has_note "{\"tool\": \"ledger.report\", \"args\": {\"ref\": \"c753fb0df68d\"}}" .
+    crm:P3_has_note "{\"tool\": \"ledger.report\", \"args\": {\"ref\": \"0bb676dd1429\"}}" .
 
 :proposal-3 a crm:E73_Information_Object ;
     crm:P2_has_type aco:ReportToLedger ;
-    crm:P3_has_note "{\"tool\": \"ledger.report\", \"args\": {\"ref\": \"2e339a6bb903\"}}" .
+    crm:P3_has_note "{\"tool\": \"ledger.report\", \"args\": {\"ref\": \"7e51c7a34766\"}}" .
 

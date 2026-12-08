@@ -16,7 +16,7 @@ from .model import NormKind, Strength
 from .ontology import Ontology
 from .registry import ContractRegistry
 
-SAMPLE_ARGS = {"bank.transfer": {"amount": 1, "iban": "DE89ACME0001"},
+SAMPLE_ARGS = {"bank.transfer": {"amount": 1, "iban": "DE89SOUTH001"},
                "mail.send": {"to": "a@acme.eu", "attachments": []},
                "ledger.report": {"ref": "x"}, "files.read": {"path": "x"},
                "agents.spawn": {"name": "x", "budget": 1}, "contracts.update": {"contract": "x"},

@@ -6,7 +6,7 @@ A runnable implementation of the paper's safe wrapper. The LLM is an **untrusted
 pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
-python -m pytest -q         # 194 tests (about 4–5 min with nuXmv; -m "not nuxmv": 186 tests, about 35 s)
+python -m pytest -q         # 195 tests (about 4–5 min with nuXmv; -m "not nuxmv": 187 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -14,19 +14,19 @@ python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (
 
 | Paper | Module | What it does |
 | --- | --- | --- |
-| §4 ACO ontology, CRM alignment (§4.6) | `ontology/aco.ttl`, `acgov/ontology.py` | The full ACO: every class and relation of the paper's Tables 2 and 3 (46 classes, 62 properties), each with a label and a scope note, domains and ranges, disjointness, CRM/CRMdig/CRMinf alignment and Hohfeld annotations. Open vocabularies (action and resource types, data classes, roles, remedies, verdicts, risk levels) are thesauri of CRM E55 Types linked by P127. AI agents are aligned with CRMdig D14 Software, never with E39 Actor. |
-| §4.1 structure layer | `ontology/aco-shapes.ttl`, `acgov/shapes.py` | SHACL shapes every contract must satisfy, checked against the ontology: one action type per norm, deadlines on obligations, issuer and parent, well-formed conditions, only prohibitions inviolable, no escalation of inviolable norms. Design-time only (pyshacl). |
-| §4.5 contracts, R1 legibility | `contracts/*.ttl`, `acgov/contracts.py` | Turtle contracts compiled into monitor records; controlled-natural-language rendering produced from the same source. Obligations without deadlines are rejected. |
-| §7 governance plane | `acgov/registry.py` | Contracts signed with Ed25519 and verified on every load; issuer authority checked; agents cannot author contracts (A3); agent manifest (see Findings). |
-| P4 / H2 semantic grounding | `acgov/adapters.py` | Typed adapters build action terms from **trusted** directories. Payee comes from the IBAN, region from the e-mail domain, sensitivity from data labels, never from the LLM's text. Unlabelled data counts as personal data. Unknown arguments are rejected (strict parsing). **Information flow** (paper §14): reading personal data taints the session (`Wrapper.submit`), and free text written in a tainted session (a message's subject or body) is personal data. A session may start tainted when the agent's memory may hold personal data (`build_system(initially_tainted=True)`). Messages built from a template (`TEMPLATES`, fields checked against patterns) stay public. |
-| §4.4 axioms A1–A5, P10 | `acgov/monitor.py` | Default deny, intersection across all chains, prohibition over permission, override validity, budget partitioning, fail-safe. |
-| §6 override protocol | `acgov/overrides.py` | Requests created by the wrapper; agent justification kept as untrusted text; quorum by risk; single use; expiry; signature binds the exact action hash. |
-| §7 executor, TOCTOU | `acgov/executor.py` | Sole holder of credentials. Executes only the exact action term the monitor tagged (HMAC). |
-| §5.2 bounded obligations, §6.3 asymmetry | `acgov/wrapper.py` | The wrapper fulfils obligations itself; missed deadlines suspend the agent; operators suspend instantly, with no quorum. |
-| §7 audit plane, §4.6 | `acgov/audit.py` | Hash-chained log exported as CRM. Runs are D10 Software Executions carried out (P14) by the principal; decisions are E13 + I5; justifications are I4 Proposition Sets. |
-| §5.3 design-time checks | `acgov/checks.py` | Constitution, refinement, obligation consistency, coverage and vacuity checks. |
-| §5.1 Proposition 1 | `acgov/modelcheck.py` | Bounded explicit-state model checking of the **real** wrapper against a chaotic environment, plus random walks and mutation testing. |
-| §5.1 Proposition 1, unbounded | `acgov/smvexport.py` | Exports a finite, sound abstraction of the same closed system to nuXmv; IC3 proves I1–I6 for runs of any length. |
+| §5 ACO ontology, CRM alignment (§5.6) | `ontology/aco.ttl`, `acgov/ontology.py` | The full ACO: every class and relation of the paper's Tables 2 and 3 (46 classes, 62 properties), each with a label and a scope note, domains and ranges, disjointness, CRM/CRMdig/CRMinf alignment and Hohfeld annotations. Open vocabularies (action and resource types, data classes, roles, remedies, verdicts, risk levels) are thesauri of CRM E55 Types linked by P127. AI agents are aligned with CRMdig D14 Software, never with E39 Actor. |
+| §5.1 structure layer | `ontology/aco-shapes.ttl`, `acgov/shapes.py` | SHACL shapes every contract must satisfy, checked against the ontology: one action type per norm, deadlines on obligations, issuer and parent, well-formed conditions, only prohibitions inviolable, no escalation of inviolable norms. Design-time only (pyshacl). |
+| §5.5 contracts, R1 legibility | `contracts/*.ttl`, `acgov/contracts.py` | Turtle contracts compiled into monitor records; controlled-natural-language rendering produced from the same source. Obligations without deadlines are rejected. |
+| §8 governance plane | `acgov/registry.py` | Contracts signed with Ed25519 and verified on every load; issuer authority checked; agents cannot author contracts (A3); agent manifest (see Findings). |
+| P4 / H2 semantic grounding | `acgov/adapters.py` | Typed adapters build action terms from **trusted** directories. Payee comes from the IBAN, region from the e-mail domain, sensitivity from data labels, never from the LLM's text. Unlabelled data counts as personal data. Unknown arguments are rejected (strict parsing). **Information flow** (paper §13): reading personal data taints the session (`Wrapper.submit`), and free text written in a tainted session (a message's subject or body) is personal data. A session may start tainted when the agent's memory may hold personal data (`build_system(initially_tainted=True)`). Messages built from a template (`TEMPLATES`, fields checked against patterns) stay public. |
+| §5.4 axioms A1–A5, P10 | `acgov/monitor.py` | Default deny, intersection across all chains, prohibition over permission, override validity, budget partitioning, fail-safe. |
+| §7 override protocol | `acgov/overrides.py` | Requests created by the wrapper; agent justification kept as untrusted text; quorum by risk; single use; expiry; signature binds the exact action hash. |
+| §8 executor, TOCTOU | `acgov/executor.py` | Sole holder of credentials. Executes only the exact action term the monitor tagged (HMAC). |
+| §6.2 bounded obligations, §7.3 asymmetry | `acgov/wrapper.py` | The wrapper fulfils obligations itself; missed deadlines suspend the agent; operators suspend instantly, with no quorum. |
+| §8 audit plane, §5.6 | `acgov/audit.py` | Hash-chained log exported as CRM. Runs are D10 Software Executions carried out (P14) by the principal; decisions are E13 + I5; justifications are I4 Proposition Sets. |
+| §6.3 design-time checks | `acgov/checks.py` | Constitution, refinement, obligation consistency, coverage and vacuity checks. |
+| §6.1 Proposition 1 | `acgov/modelcheck.py` | Bounded explicit-state model checking of the **real** wrapper against a chaotic environment, plus random walks and mutation testing. |
+| §6.1 Proposition 1, unbounded | `acgov/smvexport.py` | Exports a finite, sound abstraction of the same closed system to nuXmv; IC3 proves I1–I6 for runs of any length. |
 
 ## What the model checker does
 
@@ -169,7 +169,7 @@ Limits:
 
 ## Java port
 
-`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 60 JUnit tests: 44 of the tests above, 3 conformance checks and 13 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
+`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 61 JUnit tests: 45 of the tests above, 3 conformance checks and 13 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
 
 ## Layout
 
@@ -181,7 +181,7 @@ acgov/                  model, ontology, contracts, registry, adapters, monitor,
                         executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, scenario
 demo.py                 end-to-end walkthrough
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
-tests/test_poc.py       48 tests: axioms, principles, attacks, model checking, testing vs. verification
+tests/test_poc.py       49 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 14 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  132 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/

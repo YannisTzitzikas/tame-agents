@@ -54,7 +54,7 @@ def test_money_is_scaled_and_saturated_exactly(ab):
 
 
 def test_override_facts_come_from_real_signatures(ab):
-    pay = next(a for a in ab.acts if a.label == "pay 4800 ACME")
+    pay = next(a for a in ab.acts if a.label == "pay 4800 Southwind-Supplies")
     S = frozenset({"N1"})
     approved = ab._shape_step(pay, S, frozenset(), "APPROVE")
     forged = ab._shape_step(pay, S, frozenset(), "FORGE_AGENT")
