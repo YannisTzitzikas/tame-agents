@@ -125,12 +125,20 @@ acos:DataFlowRuleShape a sh:NodeShape ;
     sh:property [ sh:path aco:attribute ; sh:maxCount 1 ; sh:in ( aco:destinationRegion ) ;
                   sh:message "A data-flow rule tests the destination region of the action." ] .
 
+# ---------- Overrides ---------------------------------------------------
+acos:OverrideShape a sh:NodeShape ;
+    sh:targetClass aco:Override ;
+    sh:property [ sh:path aco:approvedBy ; sh:minCount 1 ; sh:class aco:Human ;
+                  sh:message "An override is approved by at least one human (aco:Human); organizations and agents cannot approve (A3, A4)." ] .
+
 # ---------- Quorums ----------------------------------------------------
 acos:QuorumShape a sh:NodeShape ;
     sh:targetClass aco:Quorum ;
     sh:property [ sh:path aco:quorumSize ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
                   sh:message "A quorum has exactly one size k, a positive integer." ] ;
     sh:property [ sh:path aco:eligibleApprovers ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path ( aco:eligibleApprovers aco:member ) ; sh:class aco:Human ;
+                  sh:message "Every eligible approver of a quorum must be a human (aco:Human): a quorum counts distinct human signatories, never organizations or agents." ] ;
     sh:or ( [ sh:path aco:quorumRole ; sh:minCount 1 ] [ sh:path aco:eligibleApprovers ; sh:minCount 1 ] ) ;
     sh:sparql [
         sh:message "A k-of-n quorum needs k <= n: more signatures are required than there are eligible approvers." ;

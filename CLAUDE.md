@@ -31,9 +31,9 @@ poc/
     contracts/*.ttl     L0 constitution, L2 purchasing, L4 ProcurementBot-17, data-owner policy
     demo.py             end-to-end walkthrough (7 sections)
     tests/test_poc.py   51 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
-    tests/test_ontology.py   141 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL)
+    tests/test_ontology.py   146 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL)
     tests/test_smvexport.py  14 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
-  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 74 JUnit tests;
+  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 77 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
   lean/                 Prop1.lean: Proposition 1 (Appendix A) machine-checked in Lean 4.36 (core only);
                         run in WSL: ~/.elan/bin/lean Prop1.lean  (expects no sorry; axioms [propext])
@@ -75,16 +75,16 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 206 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 211 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
 ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"       # fast suite without nuXmv (~20 s)
 ```
 
-Expected baseline: 206 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 211 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
-Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (74 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
+Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (77 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 
 ## Unbounded verification (nuXmv)
 

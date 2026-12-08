@@ -25,7 +25,7 @@ Ed25519, SHA-256 and HMAC come from the JDK, so there is no third-party crypto.
 Run from `poc/java/`:
 
 ```powershell
-mvn -q test                                  # 74 tests, about 40 s
+mvn -q test                                  # 77 tests, about 40 s
 mvn -q compile exec:java                     # walkthrough, depth-4 model check and mutants (about 30 s)
 mvn -q compile exec:java "-Dexec.args=--depth 5"
 ```

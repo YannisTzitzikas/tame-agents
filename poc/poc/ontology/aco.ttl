@@ -105,7 +105,7 @@ aco:OrchestratorAgent a owl:Class ;
 aco:Role a owl:Class ;
     rdfs:label "Role" ; aco:module "Actors" ;
     rdfs:subClassOf crm:E55_Type ;
-    aco:crmPath "crm:P107_has_current_or_former_member with crm:P107.1_kind_of_member; crm:P14_carried_out_by with crm:P14.1_in_the_role_of" ;
+    aco:crmPath "In an activity (primary): crm:E7_Activity -> crm:P14_carried_out_by -> crm:E39_Actor, qualified by crm:P14.1_in_the_role_of -> aco:Role. As membership, only when the role is a kind of membership in a group: crm:E74_Group -> crm:P107_has_current_or_former_member -> crm:E39_Actor, qualified by crm:P107.1_kind_of_member -> aco:Role" ;
     rdfs:comment "A named bundle of rights that a principal can play. Roles are anti-rigid (OntoClean): they never subsume rigid kinds such as Human. Modelled as E55 Types, as CRM types membership and participation." .
 
 aco:Operator a aco:Role ;
@@ -446,8 +446,8 @@ aco:issuedBy a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "issued by" ;
     rdfs:domain aco:Contract ;
     rdfs:range aco:Principal ;
-    aco:crmPath "aco:Contract -> crm:P94i_was_created_by -> crm:E65_Creation -> crm:P14_carried_out_by -> E39 Actor" ;
-    rdfs:comment "Who authored and signed the contract. Agents may issue only task mandates (A3)." .
+    aco:crmPath "When the issuer is a human or an organization: aco:Contract -> crm:P94i_was_created_by -> crm:E65_Creation -> crm:P14_carried_out_by -> the issuer (crm:E21_Person or crm:E74_Group, both crm:E39_Actor). When the issuer is an agent (task mandates only): the E65 Creation is carried out (P14) by the agent's accountable principal (aco:actsFor), and the agent's run is a crmdig:D10_Software_Execution with crmdig:L23_used_software_or_firmware -> the agent and crmdig:L11_had_output -> the mandate" ;
+    rdfs:comment "Who authored and signed the contract. Agents may issue only task mandates (A3). Because an agent is not a CRM actor, the CRM path differs for agent issuers; aco:issuedBy is a shortcut, not a sub-property of a CRM property." .
 
 aco:refines a owl:ObjectProperty , owl:TransitiveProperty ;
     rdfs:label "refines" ;
@@ -546,8 +546,8 @@ aco:playsRole a owl:ObjectProperty ;
     rdfs:label "plays role" ;
     rdfs:domain aco:Principal ;
     rdfs:range aco:Role ;
-    aco:crmPath "crm:P107_has_current_or_former_member with crm:P107.1_kind_of_member" ;
-    rdfs:comment "Role assignment." .
+    aco:crmPath "Primary: each activity the principal carries out in the role is crm:E7_Activity -> crm:P14_carried_out_by -> the principal, qualified by crm:P14.1_in_the_role_of -> the role. Secondary, only when the role is a kind of membership in a group: crm:E74_Group -> crm:P107_has_current_or_former_member -> the principal, qualified by crm:P107.1_kind_of_member -> the role. For an agent, which is not a crm:E39_Actor, the P14 link goes to its accountable principal (aco:actsFor)" ;
+    rdfs:comment "A persistent role assignment: the principal holds the role, independently of any single activity, until it is revoked. CRM has no property for such a standing assignment; it records roles per activity (P14.1 in the role of), which is how the audit plane records every action taken in a role, and as a kind of group membership (P107.1 kind of member) where the role is one. aco:playsRole is therefore a shortcut, not a sub-property of either." .
 
 aco:spawnedBy a owl:ObjectProperty ;
     rdfs:label "spawned by" ;
@@ -785,7 +785,7 @@ aco:maxUses a owl:DatatypeProperty , owl:FunctionalProperty ;
 
 aco:quorumSize a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "quorum size" ; rdfs:domain aco:Quorum ; rdfs:range xsd:positiveInteger ;
-    rdfs:comment "The k of a k-of-n quorum: the number of distinct humans who must sign. It may not exceed n, the number of eligible approvers (checked by the SHACL shapes when aco:eligibleApprovers is given)." .
+    rdfs:comment "The k of a k-of-n quorum: the number of distinct humans who must sign. Organizations and agents never count. It may not exceed n, the number of eligible approvers (checked by the SHACL shapes when aco:eligibleApprovers is given)." .
 
 aco:quorumRole a owl:ObjectProperty ;
     rdfs:label "quorum role" ; rdfs:domain aco:Quorum ; rdfs:range aco:Role ;
@@ -793,7 +793,7 @@ aco:quorumRole a owl:ObjectProperty ;
 
 aco:eligibleApprovers a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "eligible approvers" ; rdfs:domain aco:Quorum ; rdfs:range crm:E74_Group ;
-    rdfs:comment "An explicit set of n eligible approvers (a group whose aco:member are humans), for quorums that name their approvers instead of deriving them from a role. Example: the three members of a payments committee for a 2-of-3 quorum." .
+    rdfs:comment "An explicit set of n eligible approvers, for quorums that name their approvers instead of deriving them from a role. Every aco:member of the group must be an aco:Human: the ontology cannot state this for one group alone, so the SHACL shapes enforce it (acos:QuorumShape). A quorum counts distinct human signatories, never organizations or agents. Example: the three members of a payments committee for a 2-of-3 quorum." .
 
 aco:defaultQuorum a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:label "default quorum" ; rdfs:domain aco:RiskLevel ; rdfs:range aco:Quorum ;

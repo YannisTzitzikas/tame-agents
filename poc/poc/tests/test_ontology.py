@@ -152,6 +152,8 @@ QUORUM = """@prefix aco: <https://w3id.org/tame/aco#> .
 @prefix : <https://example.org/acme#> .
 :Q a aco:Quorum ; aco:quorumSize %d ; aco:eligibleApprovers :PaymentsCommittee .
 :PaymentsCommittee aco:member :Alice , :Bob , :Carol .
+:Alice a aco:Human . :Bob a aco:Human . :Carol a aco:Human .
+:Acme a aco:Organization . :ProcurementBot-17 a aco:TaskAgent .
 """
 
 
@@ -161,6 +163,21 @@ def test_shapes_check_k_of_n_quorums(k, ok):
     assert conforms == ok, msgs
     if not ok:
         assert any("k <= n" in m for m in msgs)
+
+
+@pytest.mark.parametrize("intruder", [":Acme", ":ProcurementBot-17", ":Mallory"])
+def test_shapes_count_only_human_approvers(intruder):
+    """An organization, an agent, or a party not known to be human cannot be an eligible approver."""
+    text = (QUORUM % 2).replace(":Bob , :Carol .", f":Bob , :Carol , {intruder} .")
+    ok, msgs = validate_contract(text)
+    assert not ok and any("must be a human" in m for m in msgs), msgs
+
+
+@pytest.mark.parametrize("approver, ok", [(":Alice", True), (":ProcurementBot-17", False)])
+def test_shapes_require_human_override_approvers(approver, ok):
+    text = QUORUM % 2 + f":O1 a aco:Override ; aco:approvedBy {approver} .\n"
+    conforms, msgs = validate_contract(text)
+    assert conforms == ok, msgs
 
 BROKEN = {
     "obligation without deadline": (PROC17.replace('aco:hasDeadline "PT1H" ;', ""), "deadline"),

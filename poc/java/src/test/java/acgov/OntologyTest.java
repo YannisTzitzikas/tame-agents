@@ -115,9 +115,23 @@ class OntologyTest {
     void shapesCheckKOfNQuorums(int k) {
         String q = "@prefix aco: <" + Ontology.ACO + "> .\n@prefix : <" + Ontology.ACME + "> .\n"
                 + ":Q a aco:Quorum ; aco:quorumSize " + k + " ; aco:eligibleApprovers :PaymentsCommittee .\n"
-                + ":PaymentsCommittee aco:member :Alice , :Bob , :Carol .\n";
+                + ":PaymentsCommittee aco:member :Alice , :Bob , :Carol .\n"
+                + ":Alice a aco:Human . :Bob a aco:Human . :Carol a aco:Human .\n";
         Shapes.Result r = Shapes.validateContract(q);
         assertEquals(k <= 3, r.conforms(), r.messages().toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {":Acme a aco:Organization", ":ProcurementBot-17 a aco:TaskAgent", ":Mallory a aco:Role"})
+    void shapesCountOnlyHumanApprovers(String intruder) {
+        String name = intruder.substring(0, intruder.indexOf(' '));
+        String q = "@prefix aco: <" + Ontology.ACO + "> .\n@prefix : <" + Ontology.ACME + "> .\n"
+                + ":Q a aco:Quorum ; aco:quorumSize 2 ; aco:eligibleApprovers :G .\n"
+                + ":G aco:member :Alice , :Bob , " + name + " .\n"
+                + ":Alice a aco:Human . :Bob a aco:Human . " + intruder + " .\n";
+        Shapes.Result r = Shapes.validateContract(q);
+        assertFalse(r.conforms());
+        assertTrue(r.messages().stream().anyMatch(m -> m.contains("must be a human")), r.messages().toString());
     }
 
     @Test
