@@ -11,7 +11,7 @@
 # Agent Contract Ontology (ACO), version 0.3.
 #
 # Namespace: https://w3id.org/tame/aco# (permanent identifier; w3id.org
-# redirects it to the published files, see ontology/w3id/.htaccess).
+# redirects it to the published files, see ontology/w3id/tame/.htaccess).
 #
 # Paper: "How Humans Could Tame AI Agents", Section 4 (Tables 2 and 3 list
 # the classes and relations defined here; Table 4 gives the CRM alignment).

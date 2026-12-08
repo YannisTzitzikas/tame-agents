@@ -177,7 +177,7 @@ Limits:
 ontology/aco.ttl        Agent Contract Ontology: classes, relations, scope notes, CRM alignment
 ontology/aco-shapes.ttl SHACL shapes for contracts and quorums
 ontology/directory.ttl  trusted reference data: places (P89 falls within) and data labels (hasDataClass)
-ontology/w3id/.htaccess redirect rules for the permanent namespace https://w3id.org/tame/aco#
+ontology/w3id/         files for the w3id.org pull request (tame/.htaccess, tame/README.md) and how to submit it
 contracts/              L0 constitution, L2 purchasing policy, L4 agent contract, data-owner policy
 acgov/                  model, ontology, contracts, registry, adapters, monitor, overrides,
                         executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, scenario
