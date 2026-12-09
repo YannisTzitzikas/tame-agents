@@ -23,7 +23,7 @@ poc/
   poc/                  the actual PoC package root -- run everything from here
     acgov/              library: model, ontology, contracts, registry, adapters, monitor,
                         overrides, executor, state, wrapper, audit, checks, modelcheck, scenario
-    ontology/aco.ttl    full ACO (46 classes, 65 properties, scope notes, CRM alignment);
+    ontology/aco.ttl    full ACO (46 classes, 65 properties, scope notes, CRM alignment, SKOS links to ODRL 2.2);
                         namespace https://w3id.org/tame/aco# (redirect rules: ontology/w3id/tame/.htaccess; PR guide: ontology/w3id/PULL_REQUEST.md)
     ontology/directory.ttl  trusted reference data of the example: principals and roles (SHACL class checks), places (P89 falls within, used by
                         aco:permittedRegion) and data labels (aco:hasDataClass); not part of ACO
@@ -31,9 +31,9 @@ poc/
     contracts/*.ttl     L0 constitution, L2 purchasing, L4 ProcurementBot-17, data-owner policy
     demo.py             end-to-end walkthrough (7 sections)
     tests/test_poc.py   51 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
-    tests/test_ontology.py   156 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL)
+    tests/test_ontology.py   159 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL)
     tests/test_smvexport.py  14 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
-  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 85 JUnit tests;
+  java/                 Java 21 / Maven port (package `acgov`): library, Demo, ModelCheck, 86 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
   lean/                 Prop1.lean: Proposition 1 (Appendix A) machine-checked in Lean 4.36 (core only);
                         run in WSL: ~/.elan/bin/lean Prop1.lean  (expects no sorry; axioms [propext])
@@ -75,16 +75,16 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 221 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 224 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
 ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"       # fast suite without nuXmv (~20 s)
 ```
 
-Expected baseline: 221 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 224 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
-Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (85 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
+Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (86 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`. It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java. The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 
 ## Unbounded verification (nuXmv)
 

@@ -6,6 +6,8 @@
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix odrl:   <http://www.w3.org/ns/odrl/2/> .
 
 # =====================================================================
 # Agent Contract Ontology (ACO), version 0.5.
@@ -45,8 +47,9 @@
     owl:priorVersion <https://w3id.org/tame/aco/0.4> ;
     owl:versionInfo "0.5" ;
     rdfs:seeAlso <https://github.com/YannisTzitzikas/tame-agents> ;
-    rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions." ;
-    rdfs:seeAlso <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
+    rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions and mapped to the W3C ODRL 2.2 policy model (see the end of this file)." ;
+    rdfs:seeAlso <https://www.w3.org/TR/odrl-model/> ,
+                 <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
                  <https://cidoc-crm.org/extensions/crmdig> ,
                  <https://cidoc-crm.org/extensions/crminf> .
 
@@ -818,3 +821,39 @@ aco:budget a owl:DatatypeProperty ;
     rdfs:domain [ owl:unionOf ( aco:Delegation aco:TaskMandate ) ] ;
     rdfs:range xsd:decimal ;
     rdfs:comment "Quantitative right carved out of the delegator's budget; the sum over all delegations never exceeds it (A5)." .
+
+
+# =====================================================================
+# Mapping to the W3C ODRL 2.2 policy model
+# =====================================================================
+# ODRL is the W3C standard for policies over assets; ACO contracts can be
+# exported to it to the extent of these links. skos:closeMatch: nearly the
+# same meaning; skos:relatedMatch: related, but the meanings differ (see the
+# comments). Terms of ACO without a link have no ODRL counterpart: norm
+# strength (aco:Inviolable), overrides with a human quorum, separation of
+# powers, budgets and delegation (A3-A5), and rate limits aggregated over a
+# period or unit. ODRL leaves undefined what holds when no rule applies;
+# ACO denies (A1), and its prohibitions win over permissions, as ODRL's
+# conflict strategy odrl:prohibit.
+skos:closeMatch   a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+aco:Contract    skos:closeMatch odrl:Policy .
+aco:Norm        skos:closeMatch odrl:Rule .
+aco:Permission  skos:closeMatch odrl:Permission .
+aco:Prohibition skos:closeMatch odrl:Prohibition .
+aco:Obligation  skos:closeMatch odrl:Duty .
+aco:Principal   skos:closeMatch odrl:Party .
+aco:ActionType  skos:closeMatch odrl:Action .
+aco:Condition   skos:closeMatch odrl:Constraint .
+aco:issuedBy    skos:closeMatch odrl:assigner .
+aco:boundTo     skos:closeMatch odrl:assignee .
+aco:concerns    skos:closeMatch odrl:action .
+aco:onResource  skos:closeMatch odrl:target .
+aco:hasCondition skos:closeMatch odrl:constraint .
+# ODRL's remedy is a duty owed after a prohibition is violated; ACO's remedy
+# is what the monitor does about the violation (block, escalate, suspend).
+aco:hasRemedy   skos:relatedMatch odrl:remedy .
+# ODRL's inheritFrom copies the parent's rules into the child; aco:refines
+# also requires the child to stay within the parent's permissions (A2).
+aco:refines     skos:relatedMatch odrl:inheritFrom .

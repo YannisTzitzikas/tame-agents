@@ -173,4 +173,25 @@ class OntologyTest {
         assertFalse(r.conforms());
         assertTrue(r.messages().stream().anyMatch(s -> s.contains(c[2])), r.messages().toString());
     }
+
+    @Test
+    void odrlMappingIsAsDocumented() {
+        String skos = "http://www.w3.org/2004/02/skos/core#", odrl = "http://www.w3.org/ns/odrl/2/";
+        java.util.Set<String> expected = java.util.Set.of(
+                "Contract closeMatch Policy", "Norm closeMatch Rule", "Permission closeMatch Permission",
+                "Prohibition closeMatch Prohibition", "Obligation closeMatch Duty", "Principal closeMatch Party",
+                "ActionType closeMatch Action", "Condition closeMatch Constraint", "issuedBy closeMatch assigner",
+                "boundTo closeMatch assignee", "concerns closeMatch action", "onResource closeMatch target",
+                "hasCondition closeMatch constraint", "hasRemedy relatedMatch remedy", "refines relatedMatch inheritFrom");
+        java.util.Set<String> found = new java.util.HashSet<>();
+        for (String rel : List.of("closeMatch", "relatedMatch")) {
+            G.listStatements(null, G.createProperty(skos + rel), (org.apache.jena.rdf.model.RDFNode) null).forEachRemaining(st -> {
+                String sub = st.getSubject().getURI(), obj = st.getObject().asResource().getURI();
+                assertTrue(sub.startsWith(Ontology.ACO) && obj.startsWith(odrl), sub + " " + obj);
+                found.add(sub.substring(Ontology.ACO.length()) + " " + rel + " " + obj.substring(odrl.length()));
+            });
+            assertTrue(G.contains(G.createResource(skos + rel), RDF.type, OWL.AnnotationProperty));
+        }
+        assertEquals(expected, found);
+    }
 }

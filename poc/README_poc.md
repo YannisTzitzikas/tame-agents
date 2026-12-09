@@ -6,7 +6,7 @@ A runnable implementation of the paper's safe wrapper. The LLM is an **untrusted
 pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
-python -m pytest -q         # 221 tests (about 4–5 min with nuXmv; -m "not nuxmv": 213 tests, about 35 s)
+python -m pytest -q         # 224 tests (about 4–5 min with nuXmv; -m "not nuxmv": 216 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -169,7 +169,7 @@ Limits:
 
 ## Java port
 
-`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 85 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks) and 33 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
+`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 86 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks) and 34 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
 
 ## Layout
 
@@ -185,6 +185,6 @@ demo.py                 end-to-end walkthrough
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
 tests/test_poc.py       51 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 14 tests: abstraction vs. real monitor, nuXmv proofs and mutants
-tests/test_ontology.py  156 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
+tests/test_ontology.py  159 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/
 ```

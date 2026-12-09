@@ -250,3 +250,44 @@ def test_shapes_reject_malformed_contracts(case):
     assert text != PROC17, "mutation did not apply"
     ok, msgs = validate_contract(text)
     assert not ok and any(expected in m for m in msgs), msgs
+
+
+# ---------------------------------------------------------------- mapping to W3C ODRL 2.2
+SKOS = "http://www.w3.org/2004/02/skos/core#"
+ODRL = "http://www.w3.org/ns/odrl/2/"
+# terms checked against the official vocabulary https://www.w3.org/ns/odrl/2/ODRL22.ttl
+ODRL22_TERMS = {"Policy", "Rule", "Permission", "Prohibition", "Duty", "Party", "Action", "Constraint",
+                "assigner", "assignee", "action", "target", "constraint", "remedy", "inheritFrom"}
+ODRL_MAP = {
+    ("Contract", "closeMatch", "Policy"), ("Norm", "closeMatch", "Rule"),
+    ("Permission", "closeMatch", "Permission"), ("Prohibition", "closeMatch", "Prohibition"),
+    ("Obligation", "closeMatch", "Duty"), ("Principal", "closeMatch", "Party"),
+    ("ActionType", "closeMatch", "Action"), ("Condition", "closeMatch", "Constraint"),
+    ("issuedBy", "closeMatch", "assigner"), ("boundTo", "closeMatch", "assignee"),
+    ("concerns", "closeMatch", "action"), ("onResource", "closeMatch", "target"),
+    ("hasCondition", "closeMatch", "constraint"),
+    ("hasRemedy", "relatedMatch", "remedy"), ("refines", "relatedMatch", "inheritFrom"),
+}
+
+
+def test_odrl_mapping_is_as_documented():
+    found = set()
+    for rel in ("closeMatch", "relatedMatch"):
+        for s, o in G.subject_objects(URIRef(SKOS + rel)):
+            assert str(s).startswith(str(ACO)) and str(o).startswith(ODRL), (s, o)
+            found.add((str(s)[len(str(ACO)):], rel, str(o)[len(ODRL):]))
+    assert found == ODRL_MAP
+
+
+def test_odrl_mapping_uses_real_odrl_terms_and_declared_aco_terms():
+    for a, _, o in ODRL_MAP:
+        assert o in ODRL22_TERMS
+        assert any(G.triples((ACO[a], RDF.type, None))), a
+        # classes map to classes, properties to properties (ODRL capitalises its classes)
+        is_class = (ACO[a], RDF.type, OWL.Class) in G
+        assert is_class == o[0].isupper(), (a, o)
+
+
+def test_odrl_mapping_keeps_owl_dl():
+    for rel in ("closeMatch", "relatedMatch"):
+        assert (URIRef(SKOS + rel), RDF.type, OWL.AnnotationProperty) in G
