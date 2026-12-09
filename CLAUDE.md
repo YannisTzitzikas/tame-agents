@@ -24,7 +24,7 @@ poc/
     acgov/              library: model, ontology, contracts, registry, adapters, monitor,
                         overrides, executor, state, wrapper, audit, checks, modelcheck, scenario
     ontology/aco.ttl    full ACO (46 classes, 65 properties, scope notes, CRM alignment, SKOS links to ODRL 2.2);
-                        namespace https://w3id.org/tame/aco# (redirect rules: ontology/w3id/tame/.htaccess; PR guide: ontology/w3id/PULL_REQUEST.md)
+                        namespace https://w3id.org/tame/aco# (redirect rules: ontology/w3id/ids/tame/.htaccess; PR guide: ontology/w3id/PULL_REQUEST.md)
     ontology/directory.ttl  trusted reference data of the example: principals and roles (SHACL class checks), places (P89 falls within, used by
                         aco:permittedRegion) and data labels (aco:hasDataClass); not part of ACO
     ontology/aco-shapes.ttl  SHACL shapes for contracts (acgov/shapes.py, pyshacl; Java: Shapes, jena-shacl)

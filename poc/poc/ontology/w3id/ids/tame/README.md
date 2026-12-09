@@ -6,8 +6,8 @@ governance of LLM agents.
 
 | Identifier | Resolves to |
 | --- | --- |
-| `https://w3id.org/tame/aco#` | Agent Contract Ontology (ACO), Turtle; the GitHub page for browsers |
-| `https://w3id.org/tame/aco/0.3` | ACO version 0.3 (release tag `v0.3`) |
+| `https://w3id.org/tame/aco#` | Agent Contract Ontology (ACO), Turtle |
+| `https://w3id.org/tame/aco/0.6` | ACO version 0.6 (release tag `v0.6`); every release X.Y resolves to tag `vX.Y` |
 | `https://w3id.org/tame/aco-shapes` | SHACL shapes for ACO contracts |
 | `https://w3id.org/tame/` | the project repository |
 
