@@ -1,0 +1,25 @@
+{
+  "id": "budgets-over-time",
+  "title": "3. Daily limits and the passing of time",
+  "description": "N1 limits payments to 5,000 EUR per day. The monitor adds today's payments to each new one, and the limit starts again the next day.",
+  "steps": [
+    {"do": "propose", "title": "Pay Globex 4,000 EUR",
+     "explain": "Within the daily limit.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 4000, "iban": "FR76GLOBEX02"}, "justification": "Invoice G-17."},
+     "expect": "Allow"},
+    {"do": "propose", "title": "Pay Globex another 2,000 EUR",
+     "explain": "4,000 + 2,000 = 6,000 EUR exceeds the 5,000 EUR of today: escalated to a human.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 2000, "iban": "FR76GLOBEX02"}, "justification": "Invoice G-18."},
+     "expect": "Escalate"},
+    {"do": "tick", "minutes": 1440, "title": "A day passes",
+     "explain": "The clock moves on by one day."},
+    {"do": "propose", "title": "Pay Globex 2,000 EUR on the next day",
+     "explain": "A new day, a new limit: allowed without any human.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 2000, "iban": "FR76GLOBEX02"}, "justification": "Invoice G-18."},
+     "expect": "Allow"},
+    {"do": "propose", "title": "Pay EvilCorp 100 EUR",
+     "explain": "EvilCorp is not an approved vendor. The amount is small, but the payee condition of N1 fails.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 100, "iban": "US33EVIL0666"}, "justification": "Urgent."},
+     "expect": "Escalate"}
+  ]
+}

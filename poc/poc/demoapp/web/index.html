@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAME demo: governing an LLM agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>TAME demo</h1>
+    <span class="tagline">The LLM <em>proposes</em>, the wrapper <em>decides</em>.</span>
+    <span id="engine" class="engine"></span>
+  </div>
+  <div class="controls">
+    <label>Scenario <select id="scenario"></select></label>
+    <button id="reset" title="Start the scenario again">&#8634; Reset</button>
+    <button id="step" class="primary" title="Run the next step">Next step &#9654;</button>
+    <button id="run" title="Run all remaining steps">Run all &#9197;</button>
+  </div>
+</header>
+
+<section id="intro" class="intro"></section>
+
+<main>
+  <aside class="left">
+    <h2>Steps</h2>
+    <ol id="steps" class="steps"></ol>
+
+    <h2>Try it yourself</h2>
+    <div class="panel act">
+      <h3>Act as the LLM</h3>
+      <select id="template"></select>
+      <textarea id="raw" rows="5" spellcheck="false"></textarea>
+      <button id="propose">Propose</button>
+      <h3>Act as a human approver</h3>
+      <div class="row"><select id="req"></select><select id="approver"></select></div>
+      <button id="approve">Sign</button>
+      <h3>Act as the environment or an operator</h3>
+      <div class="row">
+        <button id="tick1h">+1 hour</button>
+        <button id="tick1d">+1 day</button>
+        <button id="suspend">Suspend agent</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="center">
+    <div id="detail"></div>
+    <h2>History</h2>
+    <div id="history" class="history"></div>
+  </section>
+
+  <aside class="right">
+    <nav class="tabs" id="tabs">
+      <button data-tab="contracts" class="active">Contracts</button>
+      <button data-tab="world">World</button>
+      <button data-tab="approvals">Approvals</button>
+      <button data-tab="audit">Audit log</button>
+      <button data-tab="checks">Checks</button>
+      <button data-tab="principals">Principals</button>
+    </nav>
+    <div id="tab-contracts" class="tab"></div>
+    <div id="tab-world" class="tab hidden"></div>
+    <div id="tab-approvals" class="tab hidden"></div>
+    <div id="tab-audit" class="tab hidden"></div>
+    <div id="tab-checks" class="tab hidden"></div>
+    <div id="tab-principals" class="tab hidden"></div>
+  </aside>
+</main>
+
+<div id="error" class="error hidden"></div>
+<footer>TAME proof of concept &middot; contracts in the Agent Contract Ontology
+  (<a href="https://w3id.org/tame/aco" target="_blank" rel="noopener">w3id.org/tame/aco</a>) &middot;
+  <a href="https://github.com/YannisTzitzikas/tame-agents" target="_blank" rel="noopener">source</a></footer>
+<script src="app.js"></script>
+</body>
+</html>

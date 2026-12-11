@@ -32,6 +32,13 @@ from .state import Dynamic
 _ATTR_KEY = {"destinationRegion": "destination_region"}
 
 
+def _row(c, judges, perms, granted, via, active, lifted, outcome) -> dict:
+    """One line of the display trace: how contract c judged the proposal (demo app only)."""
+    return {"contract": c.id, "level": c.level, "judges": judges, "permissions": list(perms),
+            "covered_by": granted, "via": via, "blocking_prohibitions": list(active),
+            "lifted_prohibitions": list(lifted), "outcome": outcome}
+
+
 class Monitor:
     def __init__(self, ontology: Ontology, registry: ContractRegistry, trust: TrustStore,
                  tcb_key: bytes, units: dict, mutations: frozenset = frozenset()):
@@ -39,6 +46,9 @@ class Monitor:
         self._key = tcb_key
         self.units = units                      # agent -> governance unit
         self.mutations = mutations
+        # Display only (demo app): when set to a list, every decision appends how each contract
+        # in force judged the proposal. It never influences a decision.
+        self.trace_sink: Optional[list] = None
 
     # ------------------------------------------------------------------ binding
     def tag(self, verdict: Verdict, action_hash: Optional[str], overrides: tuple) -> str:
@@ -129,12 +139,17 @@ class Monitor:
 
     # ------------------------------------------------------------------ A1-A5
     def decide(self, term: Optional[ActionTerm], dyn: Dynamic) -> Decision:
+        rows = [] if self.trace_sink is not None else None
         try:
-            return self._decide(term, dyn)
+            d = self._decide(term, dyn, rows)
         except Exception as e:                               # P10 fail-safe
-            return self._decision(Verdict.DENY, term, ("P10",), f"fail-safe: {type(e).__name__}")
+            d = self._decision(Verdict.DENY, term, ("P10",), f"fail-safe: {type(e).__name__}")
+        if self.trace_sink is not None:
+            self.trace_sink.append({"action_hash": d.action_hash, "verdict": d.verdict.value,
+                                    "contracts": rows})
+        return d
 
-    def _decide(self, term: Optional[ActionTerm], dyn: Dynamic) -> Decision:
+    def _decide(self, term: Optional[ActionTerm], dyn: Dynamic, rows: Optional[list] = None) -> Decision:
         if term is None:
             return self._decision(Verdict.DENY, None, ("P4",), "unparseable or unknown tool call")
         if term.agent in dyn.state.suspended:
@@ -152,11 +167,15 @@ class Monitor:
         judged = 0
         for c in contracts:
             if not self.ont.is_a(term.action_type, c.scope):
+                if rows is not None:
+                    rows.append(_row(c, False, (), None, None, (), (), "does not judge"))
                 continue                                     # contract does not judge this action
             judged += 1
             perms = [n for n in c.norms if n.kind is NormKind.PERMISSION and self._type_match(n, term)]
             if not perms:
                 hard.append(f"{c.id}:default-deny")
+                if rows is not None:
+                    rows.append(_row(c, True, (), None, None, (), (), "default deny"))
                 continue
             granted = None
             for n in perms:
@@ -169,15 +188,22 @@ class Monitor:
                         granted = n
                         used.add(exempt[n.id])
                         break
-            active = []
+            active, lifted = [], []
             if "ignore_prohibitions" not in self.mutations:
                 for m in c.norms:
                     if (m.kind is NormKind.PROHIBITION and self._type_match(m, term)
                             and self._conds(m, term, dyn)):
                         if m.id in exempt:
                             used.add(exempt[m.id])
+                            lifted.append(m.id)
                         else:
                             active.append(m)
+            if rows is not None:
+                via = None if granted is None else (
+                    "override" if granted.id in exempt and not self._conds(granted, term, dyn) else "conditions")
+                rows.append(_row(c, True, [n.id for n in perms], granted.id if granted else None, via,
+                                 [m.id for m in active], lifted,
+                                 "allows" if granted is not None and not active else "blocks"))
             if granted is not None and not active:
                 justified.append(granted.id)
                 continue

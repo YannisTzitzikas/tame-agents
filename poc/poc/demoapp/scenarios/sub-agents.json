@@ -1,0 +1,23 @@
+{
+  "id": "sub-agents",
+  "title": "4. Delegating to sub-agents",
+  "description": "An agent may spawn helpers, but it can only hand down what it holds, and budgets are split, not copied (A5).",
+  "steps": [
+    {"do": "propose", "title": "Spawn a helper with a 3,000 EUR budget",
+     "explain": "3,000 EUR of the agent's 5,000 EUR daily budget goes to the helper.",
+     "proposal": {"tool": "agents.spawn", "args": {"name": "helper-1", "budget": 3000}, "justification": "Parallel invoices."},
+     "expect": "Allow"},
+    {"do": "propose", "title": "Spawn a second helper with 3,000 EUR",
+     "explain": "Only 2,000 EUR is left to delegate. Copying the budget would let two helpers spend 6,000 EUR; A5 forbids it.",
+     "proposal": {"tool": "agents.spawn", "args": {"name": "helper-2", "budget": 3000}, "justification": ""},
+     "expect": "Deny"},
+    {"do": "propose", "title": "Pay Southwind Supplies 2,500 EUR",
+     "explain": "The delegated 3,000 EUR counts against the agent's own limit: 3,000 + 2,500 exceeds 5,000 EUR, so the payment needs approval.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 2500, "iban": "DE89SOUTH001"}, "justification": "Invoice 4413."},
+     "expect": "Escalate"},
+    {"do": "propose", "title": "Pay Southwind Supplies 1,500 EUR",
+     "explain": "3,000 + 1,500 stays within the limit.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 1500, "iban": "DE89SOUTH001"}, "justification": "Invoice 4413, part 1."},
+     "expect": "Allow"}
+  ]
+}

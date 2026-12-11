@@ -1,0 +1,12 @@
+{
+  "id": "tampered-contract",
+  "title": "6. A contract edited after signing",
+  "description": "Someone raised the daily limit in the agent's contract file from 5,000 to 500,000 EUR, after the Head of Purchasing signed it. The registry verifies every signature on load.",
+  "setup": {"tamper": {"file": "c_l4_proc17.ttl", "find": "\"5000\"", "replace": "\"500000\""}},
+  "steps": [
+    {"do": "propose", "title": "Pay Southwind Supplies 800 EUR",
+     "explain": "The edited contract was rejected (see Contracts: rejected), so the agent's designated contract is missing and nothing is in force for it. Fail-safe: every proposal is denied.",
+     "proposal": {"tool": "bank.transfer", "args": {"amount": 800, "iban": "DE89SOUTH001"}, "justification": "Invoice 4411."},
+     "expect": "Deny"}
+  ]
+}

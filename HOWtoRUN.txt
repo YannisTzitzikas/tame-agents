@@ -30,11 +30,17 @@ Deeper model check, depth 5 (131,317 states, about 30 s or more):
 
     ..\.venv\Scripts\python.exe demo.py --depth 5
 
-Tests, fast suite without nuXmv (216 tests, about 35 s):
+Demo app: a GUI in the browser that shows the scenarios running (the
+contracts, each proposal, how every contract judged it, approvals, the world,
+the audit log). It opens http://localhost:8765/ ; Ctrl+C stops it:
+
+    ..\.venv\Scripts\python.exe demo_app.py
+
+Tests, fast suite without nuXmv (226 tests, about 35 s):
 
     ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
 
-Tests, full suite with nuXmv (224 tests, about 4.5 min):
+Tests, full suite with nuXmv (234 tests, about 4.5 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q
 
@@ -69,8 +75,9 @@ legitimate tasks (B14, B17).
 -------------------------------------------------------
 
     cd poc\java
-    mvn -q test                                   # 86 tests, about 40 s
+    mvn -q test                                   # 89 tests, about 40 s
     mvn -q compile exec:java                      # demo
+    mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"   # demo app (GUI), same as in Python
     mvn -q compile exec:java "-Dexec.args=--depth 5"
 
 

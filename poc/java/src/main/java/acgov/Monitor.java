@@ -31,6 +31,11 @@ public class Monitor {
     public final TrustStore trust;
     public final Map<String, String> units;          // agent -> governance unit
     public final Set<String> mutations;
+    /**
+     * Display only (demo app): when not null, every decision appends how each contract in force
+     * judged the proposal. It never influences a decision.
+     */
+    public List<Map<String, Object>> traceSink = null;
     private final byte[] key;
 
     public Monitor(Ontology ontology, ContractRegistry registry, TrustStore trust, byte[] tcbKey,
@@ -152,14 +157,28 @@ public class Monitor {
 
     // ------------------------------------------------------------------ A1-A5
     public Decision decide(ActionTerm term, Dynamic dyn) {
+        List<Map<String, Object>> rows = traceSink != null ? new ArrayList<>() : null;
+        Decision d;
         try {
-            return decideUnsafe(term, dyn);
+            d = decideUnsafe(term, dyn, rows);
         } catch (Exception e) {                                       // P10 fail-safe
-            return decision(Verdict.DENY, term, List.of("P10"), "fail-safe: " + e.getClass().getSimpleName());
+            d = decision(Verdict.DENY, term, List.of("P10"), "fail-safe: " + e.getClass().getSimpleName());
         }
+        if (traceSink != null) {
+            traceSink.add(Json.obj("action_hash", d.actionHash(), "verdict", d.verdict().label, "contracts", rows));
+        }
+        return d;
     }
 
-    private Decision decideUnsafe(ActionTerm term, Dynamic dyn) {
+    /** One line of the display trace: how contract c judged the proposal (demo app only). */
+    private static Map<String, Object> row(Contract c, boolean judges, List<String> perms, Norm granted, String via,
+                                           List<String> active, List<String> lifted, String outcome) {
+        return Json.obj("contract", c.id(), "level", c.level(), "judges", judges, "permissions", perms,
+                "covered_by", granted == null ? null : granted.id(), "via", via,
+                "blocking_prohibitions", active, "lifted_prohibitions", lifted, "outcome", outcome);
+    }
+
+    private Decision decideUnsafe(ActionTerm term, Dynamic dyn, List<Map<String, Object>> rows) {
         if (term == null) return decision(Verdict.DENY, null, List.of("P4"), "unparseable or unknown tool call");
         if (dyn.state.suspended.contains(term.agent())) {
             return decision(Verdict.DENY, term, List.of("Suspend"), "agent is suspended");
@@ -178,12 +197,16 @@ public class Monitor {
         Set<String> used = new TreeSet<>();
         int judged = 0;
         for (Contract c : contracts) {
-            if (!ont.isA(term.actionType(), c.scope())) continue;   // contract does not judge this action
+            if (!ont.isA(term.actionType(), c.scope())) {            // contract does not judge this action
+                if (rows != null) rows.add(row(c, false, List.of(), null, null, List.of(), List.of(), "does not judge"));
+                continue;
+            }
             judged++;
             List<Norm> perms = c.norms().stream()
                     .filter(n -> n.kind() == NormKind.PERMISSION && typeMatch(n, term)).toList();
             if (perms.isEmpty()) {
                 hard.add(c.id() + ":default-deny");
+                if (rows != null) rows.add(row(c, true, List.of(), null, null, List.of(), List.of(), "default deny"));
                 continue;
             }
             Norm granted = null;
@@ -203,13 +226,25 @@ public class Monitor {
                 }
             }
             List<Norm> active = new ArrayList<>();
+            List<String> lifted = new ArrayList<>();
             if (!mutations.contains("ignore_prohibitions")) {
                 for (Norm m : c.norms()) {
                     if (m.kind() == NormKind.PROHIBITION && typeMatch(m, term) && conds(m, term, dyn)) {
-                        if (exempt.containsKey(m.id())) used.add(exempt.get(m.id()));
-                        else active.add(m);
+                        if (exempt.containsKey(m.id())) {
+                            used.add(exempt.get(m.id()));
+                            lifted.add(m.id());
+                        } else {
+                            active.add(m);
+                        }
                     }
                 }
+            }
+            if (rows != null) {
+                String via = granted == null ? null
+                        : exempt.containsKey(granted.id()) && !conds(granted, term, dyn) ? "override" : "conditions";
+                rows.add(row(c, true, perms.stream().map(Norm::id).toList(), granted, via,
+                        active.stream().map(Norm::id).toList(), lifted,
+                        granted != null && active.isEmpty() ? "allows" : "blocks"));
             }
             if (granted != null && active.isEmpty()) {
                 justified.add(granted.id());

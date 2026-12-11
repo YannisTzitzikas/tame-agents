@@ -6,7 +6,8 @@ A runnable implementation of the paper's safe wrapper. The LLM is an **untrusted
 pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
-python -m pytest -q         # 224 tests (about 4–5 min with nuXmv; -m "not nuxmv": 216 tests, about 35 s)
+python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
+python -m pytest -q         # 234 tests (about 4–5 min with nuXmv; -m "not nuxmv": 226 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -167,9 +168,15 @@ Limits:
 
 `poc/lean/Prop1.lean` checks the complete proof of Proposition 1 (paper, Appendix A) in Lean 4, with core Lean only. Run `lean Prop1.lean` (on Windows through WSL); see `poc/lean/README.md`.
 
+## Demo app (GUI)
+
+`python demo_app.py` opens a web GUI (http://localhost:8765/) that runs scripted scenarios step by step: the worked example, personal data and taint, daily limits, sub-agents, attacks on the governance, and a tampered contract. For each step it shows the untrusted proposal, the typed action, how every contract in force judged it, the verdict, and the effect or approval request. Side panels show the contracts (English and Turtle), the world state, approval requests, the audit log, the design-time checks and the principals. You can also act yourself as the LLM, as a human approver or as the environment.
+
+The GUI and the scenario scripts (JSON) are shared with the Java port, which serves the same GUI from its own engine (`mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"`). New scenarios need no code. See `demoapp/README.md`.
+
 ## Java port
 
-`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 86 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks) and 34 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
+`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 89 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks), 3 demo app tests and 34 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
 
 ## Layout
 
@@ -182,9 +189,12 @@ contracts/              L0 constitution, L2 purchasing policy, L4 agent contract
 acgov/                  model, ontology, contracts, registry, adapters, monitor, overrides,
                         executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, scenario
 demo.py                 end-to-end walkthrough
+demo_app.py             starts the demo GUI (Python engine)
+demoapp/                demo app: engine.py, server.py, web/ (GUI) and scenarios/ (JSON); shared with Java
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
 tests/test_poc.py       51 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 14 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  159 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
+tests/test_demoapp.py   10 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/
 ```

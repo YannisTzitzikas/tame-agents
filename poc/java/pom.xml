@@ -16,6 +16,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jena.version>4.10.0</jena.version>
     <junit.version>5.10.2</junit.version>
+    <!-- default main class of exec:java; the demo GUI: -Dexec.mainClass=acgov.DemoApp -->
+    <exec.mainClass>acgov.Demo</exec.mainClass>
   </properties>
 
   <dependencies>
@@ -61,6 +63,15 @@
         <directory>../poc/contracts</directory>
         <targetPath>contracts</targetPath>
       </resource>
+      <!-- The demo app's scenario scripts and web GUI are shared with the Python engine too. -->
+      <resource>
+        <directory>../poc/demoapp</directory>
+        <targetPath>demoapp</targetPath>
+        <includes>
+          <include>scenarios/*.json</include>
+          <include>web/*</include>
+        </includes>
+      </resource>
     </resources>
     <plugins>
       <plugin>
@@ -77,9 +88,6 @@
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
-        <configuration>
-          <mainClass>acgov.Demo</mainClass>
-        </configuration>
       </plugin>
     </plugins>
   </build>

@@ -25,9 +25,10 @@ Ed25519, SHA-256 and HMAC come from the JDK, so there is no third-party crypto.
 Run from `poc/java/`:
 
 ```powershell
-mvn -q test                                  # 86 tests, about 40 s
+mvn -q test                                  # 89 tests, about 40 s
 mvn -q compile exec:java                     # walkthrough, depth-4 model check and mutants (about 30 s)
 mvn -q compile exec:java "-Dexec.args=--depth 5"
+mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"   # demo app (GUI) at http://localhost:8765/
 ```
 
 The demo writes `out/audit_log.json` and `out/audit_log_crm.ttl`.
@@ -67,5 +68,6 @@ Some things are deliberately different:
 | §6.3 design-time checks | `Checks` |
 | §6.1 Proposition 1, mutants | `ModelCheck` |
 | scenario, walkthrough | `Scenario`, `Demo` |
+| demo app (GUI; same web files, scenarios and JSON API as `poc/poc/demoapp`) | `DemoSession`, `DemoApp` |
 
 The ACO class *Override* is `OverrideRecord` in Java, because `Override` would shadow `java.lang.Override` throughout the package.
