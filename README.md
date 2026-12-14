@@ -8,6 +8,8 @@ This repository accompanies the paper
 
 **Ontology**: the Agent Contract Ontology (ACO), https://w3id.org/tame/aco ([documentation](https://yannistzitzikas.github.io/tame-agents/aco/), CC BY 4.0; prefix `aco` on [prefix.cc](http://prefix.cc/aco); Wikidata [Q142568471](https://www.wikidata.org/wiki/Q142568471))
 
+**Archive and DOI**: [10.5281/zenodo.25189215](https://doi.org/10.5281/zenodo.25189215) on Zenodo (all versions; release v0.8.1 is [10.5281/zenodo.25189216](https://doi.org/10.5281/zenodo.25189216))
+
 **Tutorial slides** (an introduction by example, including the demo app): http://www.ics.forth.gr/~tzitzik/demos/tame/TAMEtutorial.pdf
 
 **TAME** (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts) treats the LLM as an *untrusted proposer*. The model only proposes actions; a small deterministic monitor decides every effect against signed contracts written in the Agent Contract Ontology (ACO), which is aligned with CIDOC CRM. Exceptions need signed human approval by quorum, and every decision is recorded in a hash-chained audit log. The wrapper is model-checked against a *chaotic* LLM that may propose anything, so its safety guarantees hold for any model, under hypotheses stated in the paper.

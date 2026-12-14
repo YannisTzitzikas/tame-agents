@@ -14,7 +14,8 @@ authors:
 repository-code: "https://github.com/YannisTzitzikas/tame-agents"
 url: "https://yannistzitzikas.github.io/tame-agents/"
 license: Apache-2.0
-version: "0.8"
+version: "0.8.1"
+doi: "10.5281/zenodo.25189215"
 date-released: "2026-12-14"
 keywords:
   - AI agents
