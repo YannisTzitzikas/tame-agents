@@ -291,3 +291,30 @@ def test_odrl_mapping_uses_real_odrl_terms_and_declared_aco_terms():
 def test_odrl_mapping_keeps_owl_dl():
     for rel in ("closeMatch", "relatedMatch"):
         assert (URIRef(SKOS + rel), RDF.type, OWL.AnnotationProperty) in G
+
+
+# ---------- publication metadata and the published copies (docs/, GitHub Pages) ----------
+def test_registry_metadata_present():
+    from rdflib import Literal
+    DCT = "http://purl.org/dc/terms/"
+    VANN = "http://purl.org/vocab/vann/"
+    ont = URIRef("https://w3id.org/tame/aco")
+    for p in ("title", "description", "creator", "license", "issued", "modified", "bibliographicCitation"):
+        assert G.value(ont, URIRef(DCT + p)) is not None, p
+    assert G.value(ont, URIRef(VANN + "preferredNamespacePrefix")) == Literal("aco")
+    assert str(G.value(ont, URIRef(VANN + "preferredNamespaceUri"))) == str(ACO)
+    version = str(G.value(ont, OWL.versionInfo))
+    assert str(G.value(ont, OWL.versionIRI)) == f"https://w3id.org/tame/aco/{version}"
+
+
+def test_published_copies_match_the_source():
+    """docs/ is what GitHub Pages and w3id serve; rerun make_ontology_docs.py after editing the ontology."""
+    from pathlib import Path
+    docs = Path(DEFAULT_PATH).resolve().parents[3] / "docs"
+    if not docs.exists():
+        pytest.skip("docs/ not generated")
+    assert (docs / "aco" / "aco.ttl").read_bytes() == Path(DEFAULT_PATH).read_bytes()
+    shapes = Path(DEFAULT_PATH).with_name("aco-shapes.ttl")
+    assert (docs / "aco-shapes" / "aco-shapes.ttl").read_bytes() == shapes.read_bytes()
+    version = str(G.value(URIRef("https://w3id.org/tame/aco"), OWL.versionInfo))
+    assert f"Version {version}" in (docs / "aco" / "index.html").read_text(encoding="utf-8")

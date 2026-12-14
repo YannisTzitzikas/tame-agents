@@ -1,0 +1,15 @@
+TAME: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents
+Copyright 2026 Yannis Tzitzikas and Grigorios Tsagkatakis
+(Computer Science Department, University of Crete, and Institute of Computer Science, FORTH)
+
+The software in this repository (Python, Java, Lean, the GovBench harness and the demo app)
+is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Agent Contract Ontology (ACO), its SHACL shapes, the example contracts and reference data,
+and the ontology documentation, that is the folders
+  poc/poc/ontology/   poc/poc/contracts/   docs/
+are licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0,
+see LICENSE-CC-BY-4.0.txt, https://creativecommons.org/licenses/by/4.0/).
+
+Please cite: Y. Tzitzikas and G. Tsagkatakis, How Humans Could Tame AI Agents: Contract-Based,
+Ontology-Grounded and Verifiable Governance of LLM Agents, arXiv:2612.18321, 2026.

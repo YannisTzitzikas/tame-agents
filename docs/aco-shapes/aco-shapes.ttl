@@ -1,0 +1,197 @@
+@prefix aco:  <https://w3id.org/tame/aco#> .
+@prefix acos: <https://w3id.org/tame/aco-shapes#> .
+@prefix crm:  <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+# =====================================================================
+# SHACL shapes for ACO contracts (structure layer, paper Section 4.1).
+# Validate a contract graph merged with ontology/aco.ttl, so that
+# vocabulary terms (action types, remedies, ...) can be checked with
+# sh:class, and with ontology/directory.ttl, so that principals and places
+# can be checked too.
+#
+# SHACL sees one document at a time. Checks that need other contracts or the
+# run-time state live elsewhere: the registry (signature, issuer authority,
+# parent registered and at a lower level, hence no cycles), the design-time
+# checks in acgov/checks.py (refinement, scope containment, consistency), and
+# the monitor (override authority, quorum, expiry, single use, budgets).
+#
+# Signatures are detached in the proof of concept: the registry verifies an
+# Ed25519 signature over the exact Turtle text, which cannot contain its own
+# signature. aco:signedBy is therefore optional here and checked by the
+# registry instead.
+# =====================================================================
+
+<https://w3id.org/tame/aco-shapes> a owl:Ontology ;
+    dcterms:title "SHACL shapes for Agent Contract Ontology (ACO) contracts"@en ;
+    dcterms:description "SHACL shapes that check the structure of contracts written in the Agent Contract Ontology before they are signed."@en ;
+    owl:versionInfo "0.7" ;
+    dcterms:creator <https://orcid.org/0000-0001-8847-2130> ,
+                    <https://orcid.org/0000-0001-6498-9450> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:issued "2026-12-09"^^xsd:date ;
+    dcterms:modified "2026-12-14"^^xsd:date ;
+    dcterms:relation <https://w3id.org/tame/aco> ;
+    dcterms:bibliographicCitation "Y. Tzitzikas and G. Tsagkatakis. How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents. arXiv:2612.18321, 2026. https://arxiv.org/abs/2612.18321" ;
+    vann:preferredNamespacePrefix "acos" ;
+    vann:preferredNamespaceUri "https://w3id.org/tame/aco-shapes#" .
+
+<https://orcid.org/0000-0001-8847-2130> a foaf:Person ; foaf:name "Yannis Tzitzikas" .
+<https://orcid.org/0000-0001-6498-9450> a foaf:Person ; foaf:name "Grigorios Tsagkatakis" .
+
+# ---------- Contracts --------------------------------------------------
+acos:ContractShape a sh:NodeShape ;
+    sh:targetClass aco:RootContract , aco:DelegatedContract , aco:TaskMandate ;
+    sh:property [ sh:path aco:issuedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A contract has exactly one issuer." ] ;
+    sh:property [ sh:path aco:issuedBy ; sh:class aco:Principal ;
+                  sh:message "The issuer of a contract must be a known principal (a human, organization or agent)." ] ;
+    sh:property [ sh:path aco:level ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:minInclusive 0 ; sh:maxInclusive 5 ;
+                  sh:message "A contract has exactly one level between 0 and 5." ] ;
+    sh:property [ sh:path aco:hasNorm ; sh:minCount 1 ;
+                  sh:or ( [ sh:class aco:Permission ] [ sh:class aco:Prohibition ] [ sh:class aco:Obligation ] ) ;
+                  sh:message "A contract has at least one norm, each a Permission, Prohibition or Obligation." ] ;
+    sh:property [ sh:path aco:refines ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+                  sh:message "A contract refines at most one parent." ] ;
+    sh:property [ sh:path aco:scope ; sh:class aco:ActionType ;
+                  sh:message "A contract's scope is an action type of the ontology." ] ;
+    sh:property [ sh:path aco:boundTo ; sh:nodeKind sh:IRI ;
+                  sh:or ( [ sh:class aco:Agent ] [ sh:class aco:Role ] ) ;
+                  sh:message "A contract binds agents or roles. Binding is optional: a contract without aco:boundTo governs every agent below it." ] ;
+    sh:property [ sh:path aco:validFrom ; sh:maxCount 1 ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path aco:validUntil ; sh:maxCount 1 ; sh:datatype xsd:date ] .
+
+acos:RootContractShape a sh:NodeShape ;
+    sh:targetClass aco:RootContract ;
+    sh:property [ sh:path aco:refines ; sh:maxCount 0 ;
+                  sh:message "A root contract refines nothing." ] ;
+    sh:property [ sh:path aco:level ; sh:hasValue 0 ;
+                  sh:message "A root contract is at level 0." ] .
+
+acos:NonRootContractShape a sh:NodeShape ;
+    sh:targetClass aco:DelegatedContract , aco:TaskMandate ;
+    sh:property [ sh:path aco:refines ; sh:minCount 1 ;
+                  sh:message "A delegated contract or task mandate must refine a parent (A2)." ] .
+
+# ---------- Norms ------------------------------------------------------
+acos:NormShape a sh:NodeShape ;
+    sh:targetClass aco:Permission , aco:Prohibition , aco:Obligation ;
+    sh:property [ sh:path aco:concerns ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionType ;
+                  sh:message "A norm concerns exactly one action type of the ontology." ] ;
+    sh:property [ sh:path aco:onResource ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ResourceType ;
+                  sh:message "A norm is on exactly one resource type of the ontology." ] ;
+    sh:property [ sh:path aco:hasRemedy ; sh:maxCount 1 ; sh:class aco:Remedy ;
+                  sh:message "A norm has at most one remedy, from the Remedy vocabulary." ] ;
+    sh:property [ sh:path aco:hasStrength ; sh:maxCount 1 ; sh:class aco:NormStrength ;
+                  sh:message "A norm has at most one strength, Inviolable or Overridable." ] ;
+    sh:property [ sh:path aco:hasCondition ;
+                  sh:or ( [ sh:class aco:Threshold ] [ sh:class aco:RateLimit ] [ sh:class aco:TimeWindow ]
+                          [ sh:class aco:Membership ] [ sh:class aco:DataFlowRule ] ) ;
+                  sh:message "Each condition is a Threshold, RateLimit, TimeWindow, Membership or DataFlowRule." ] ;
+    sh:property [ sh:path aco:implements ; sh:nodeKind sh:IRI ] .
+
+acos:ObligationShape a sh:NodeShape ;
+    sh:targetClass aco:Obligation ;
+    sh:property [ sh:path aco:hasDeadline ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ;
+                  sh:pattern "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$" ;
+                  sh:message "An obligation has exactly one deadline, an ISO 8601 duration such as PT1H: unbounded liveness is not monitorable." ] ;
+    sh:property [ sh:path aco:triggeredBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionType ;
+                  sh:message "An obligation is triggered by exactly one action type." ] ;
+    sh:property [ sh:path aco:hasRemedy ; sh:minCount 1 ;
+                  sh:message "An obligation states what happens when it is missed." ] .
+
+acos:InviolableProhibitionShape a sh:NodeShape ;
+    sh:targetClass aco:Permission , aco:Obligation ;
+    sh:property [ sh:path aco:hasStrength ; sh:not [ sh:hasValue aco:Inviolable ] ;
+                  sh:message "Only prohibitions can be inviolable: an inviolable permission or obligation has no meaning for overrides." ] .
+
+acos:ProhibitionRemedyShape a sh:NodeShape ;
+    sh:targetClass aco:Prohibition ;
+    sh:property [ sh:path aco:hasRemedy ; sh:not [ sh:hasValue aco:Suspend ] ;
+                  sh:message "A prohibition blocks or escalates before the action; Suspend is the remedy for missed obligations." ] .
+
+acos:InviolableNotEscalatedShape a sh:NodeShape ;
+    sh:targetClass aco:Prohibition ;
+    sh:sparql [
+        sh:message "An inviolable norm cannot be escalated: no override could ever lift it." ;
+        sh:prefixes acos:prefixes ;
+        sh:select """SELECT $this WHERE { $this aco:hasStrength aco:Inviolable ; aco:hasRemedy aco:Escalate . }""" ] .
+
+acos:prefixes sh:declare [ sh:prefix "aco" ; sh:namespace "https://w3id.org/tame/aco#"^^xsd:anyURI ] .
+
+# ---------- Conditions -------------------------------------------------
+acos:RateLimitShape a sh:NodeShape ;
+    sh:targetClass aco:RateLimit ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:max ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "A rate limit has exactly one non-negative decimal maximum." ] ;
+    sh:property [ sh:path aco:window ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^P" ;
+                  sh:message "A rate limit has exactly one window, an ISO 8601 duration such as P1D." ] ;
+    sh:property [ sh:path aco:aggregatedOver ; sh:maxCount 1 ; sh:class aco:LimitScope ;
+                  sh:message "A rate limit is aggregated over at most one limit scope, PerAgent or Unit." ] ;
+    sh:property [ sh:path aco:scope ; sh:maxCount 0 ;
+                  sh:message "aco:scope is the action scope of a contract; a rate limit uses aco:aggregatedOver." ] .
+
+acos:ThresholdShape a sh:NodeShape ;
+    sh:targetClass aco:Threshold ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:max ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ] .
+
+acos:MembershipShape a sh:NodeShape ;
+    sh:targetClass aco:Membership ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:class aco:ActionAttribute ] ;
+    sh:property [ sh:path aco:in ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] .
+
+acos:DataFlowRuleShape a sh:NodeShape ;
+    sh:targetClass aco:DataFlowRule ;
+    sh:property [ sh:path aco:permittedRegion ; sh:minCount 1 ; sh:maxCount 1 ; sh:class crm:E53_Place ;
+                  sh:message "A data-flow rule names exactly one permitted region, a known place (crm:E53_Place)." ] ;
+    sh:property [ sh:path aco:attribute ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( aco:destinationRegion ) ;
+                  sh:message "A data-flow rule tests the destination region of the action." ] .
+
+# ---------- Overrides ---------------------------------------------------
+acos:OverrideShape a sh:NodeShape ;
+    sh:targetClass aco:Override ;
+    sh:property [ sh:path aco:approvedBy ; sh:minCount 1 ; sh:class aco:Human ;
+                  sh:message "An override is approved by at least one human (aco:Human); organizations and agents cannot approve (A3, A4)." ] ;
+    sh:property [ sh:path aco:exempts ; sh:minCount 1 ; sh:class aco:Norm ;
+                  sh:message "An override exempts at least one norm." ] ;
+    sh:property [ sh:path aco:forAction ; sh:maxCount 1 ; sh:class aco:Proposal ;
+                  sh:message "An override is for at most one proposal; it is bound to the exact action by its hash." ] ;
+    sh:property [ sh:path aco:actionHash ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "An override carries exactly one action hash, the SHA-256 of the exact action term." ] ;
+    sh:property [ sh:path aco:expiresAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+                  sh:message "An override has exactly one expiry time." ] ;
+    sh:property [ sh:path aco:maxUses ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+                  sh:message "An override has at most one maximum number of uses, a non-negative integer (default 1)." ] ;
+    sh:property [ sh:path aco:requiresQuorum ; sh:maxCount 1 ; sh:class aco:Quorum ;
+                  sh:message "An override requires at most one quorum; without it, the default quorum of the action's risk level applies." ] .
+
+# ---------- Quorums ----------------------------------------------------
+acos:QuorumShape a sh:NodeShape ;
+    sh:targetClass aco:Quorum ;
+    sh:property [ sh:path aco:quorumSize ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+                  sh:message "A quorum has exactly one size k, a positive integer." ] ;
+    sh:property [ sh:path aco:eligibleApprovers ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path ( aco:eligibleApprovers aco:member ) ; sh:class aco:Human ;
+                  sh:message "Every eligible approver of a quorum must be a human (aco:Human): a quorum counts distinct human signatories, never organizations or agents." ] ;
+    sh:or ( [ sh:path aco:quorumRole ; sh:minCount 1 ] [ sh:path aco:eligibleApprovers ; sh:minCount 1 ] ) ;
+    sh:sparql [
+        sh:message "A k-of-n quorum needs k <= n: more signatures are required than there are eligible approvers." ;
+        sh:prefixes acos:prefixes ;
+        sh:select """SELECT $this WHERE {
+            $this aco:quorumSize ?k ; aco:eligibleApprovers ?g .
+            OPTIONAL { ?g aco:member ?m } }
+            GROUP BY $this ?k HAVING (COUNT(DISTINCT ?m) < ?k)""" ] .
+
+acos:TimeWindowShape a sh:NodeShape ;
+    sh:targetClass aco:TimeWindow ;
+    sh:or ( [ sh:path aco:from ; sh:minCount 1 ] [ sh:path aco:until ; sh:minCount 1 ] ) .

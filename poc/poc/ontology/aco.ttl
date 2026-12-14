@@ -8,9 +8,12 @@
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
 @prefix odrl:   <http://www.w3.org/ns/odrl/2/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:   <http://purl.org/vocab/vann/> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
 
 # =====================================================================
-# Agent Contract Ontology (ACO), version 0.6.
+# Agent Contract Ontology (ACO), version 0.7.
 #
 # Namespace: https://w3id.org/tame/aco# (permanent identifier; w3id.org
 # redirects it to the published files, see ontology/w3id/ids/tame/.htaccess).
@@ -43,15 +46,31 @@
 
 <https://w3id.org/tame/aco> a owl:Ontology ;
     rdfs:label "Agent Contract Ontology (ACO)" ;
-    owl:versionIRI <https://w3id.org/tame/aco/0.6> ;
-    owl:priorVersion <https://w3id.org/tame/aco/0.5> ;
-    owl:versionInfo "0.6" ;
+    owl:versionIRI <https://w3id.org/tame/aco/0.7> ;
+    owl:priorVersion <https://w3id.org/tame/aco/0.6> ;
+    owl:versionInfo "0.7" ;
+    dcterms:title "Agent Contract Ontology (ACO)"@en ;
+    dcterms:description "A core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents, as used by the TAME approach (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts). Its descriptive layer is aligned with CIDOC CRM (ISO 21127), CRMdig and CRMinf; its normative layer (permissions, prohibitions, obligations, overrides) is grounded in Hohfeld's legal positions and mapped to W3C ODRL 2.2."@en ;
+    dcterms:creator <https://orcid.org/0000-0001-8847-2130> ,
+                    <https://orcid.org/0000-0001-6498-9450> ;
+    dcterms:publisher [ a foaf:Organization ; foaf:name "Institute of Computer Science, FORTH, and Computer Science Department, University of Crete" ] ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:issued "2026-12-09"^^xsd:date ;
+    dcterms:modified "2026-12-14"^^xsd:date ;
+    dcterms:bibliographicCitation "Y. Tzitzikas and G. Tsagkatakis. How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents. arXiv:2612.18321, 2026. https://arxiv.org/abs/2612.18321" ;
+    dcterms:isReferencedBy <https://arxiv.org/abs/2612.18321> ;
+    vann:preferredNamespacePrefix "aco" ;
+    vann:preferredNamespaceUri "https://w3id.org/tame/aco#" ;
+    foaf:homepage <https://yannistzitzikas.github.io/tame-agents/aco/> ;
     rdfs:seeAlso <https://github.com/YannisTzitzikas/tame-agents> ;
     rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions and mapped to the W3C ODRL 2.2 policy model (see the end of this file)." ;
     rdfs:seeAlso <https://www.w3.org/TR/odrl-model/> ,
                  <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
                  <https://cidoc-crm.org/extensions/crmdig> ,
                  <https://cidoc-crm.org/extensions/crminf> .
+
+<https://orcid.org/0000-0001-8847-2130> a foaf:Person ; foaf:name "Yannis Tzitzikas" .
+<https://orcid.org/0000-0001-6498-9450> a foaf:Person ; foaf:name "Grigorios Tsagkatakis" .
 
 # ---------------------------------------------------------------------
 # Annotation properties

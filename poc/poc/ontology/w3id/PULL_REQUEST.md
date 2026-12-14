@@ -8,17 +8,18 @@ YannisTzitzikas/w3id.org.
 
 ## Before submitting
 
-1. Every released version needs its tag in `tame-agents`, so that `https://w3id.org/tame/aco/X.Y` resolves:
+1. Rerun `make_ontology_docs.py` (from poc/poc) so that docs/ matches the release.
+2. Every released version needs its tag in `tame-agents`, so that `https://w3id.org/tame/aco/X.Y` resolves:
 
 ```powershell
-git tag -a v0.6 -m "ACO 0.6"
+git tag -a v0.7 -m "ACO 0.7"
 ```
 
 ```powershell
-git push origin v0.6
+git push origin v0.7
 ```
 
-2. Optionally add Grigorios Tsagkatakis's GitHub handle to `ids/tame/README.md`.
+3. Optionally add Grigorios Tsagkatakis's GitHub handle to `ids/tame/README.md`.
 
 ## Submitting (GitHub CLI, from any folder outside this repository)
 

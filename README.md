@@ -6,6 +6,8 @@ This repository accompanies the paper
 > Yannis Tzitzikas and Grigorios Tsagkatakis
 > arXiv:2612.18321, 2026. **https://arxiv.org/abs/2612.18321**
 
+**Ontology**: the Agent Contract Ontology (ACO), https://w3id.org/tame/aco ([documentation](https://yannistzitzikas.github.io/tame-agents/aco/), CC BY 4.0)
+
 **Tutorial slides** (an introduction by example, including the demo app): http://www.ics.forth.gr/~tzitzik/demos/tame/TAMEtutorial.pdf
 
 **TAME** (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts) treats the LLM as an *untrusted proposer*. The model only proposes actions; a small deterministic monitor decides every effect against signed contracts written in the Agent Contract Ontology (ACO), which is aligned with CIDOC CRM. Exceptions need signed human approval by quorum, and every decision is recorded in a hash-chained audit log. The wrapper is model-checked against a *chaotic* LLM that may propose anything, so its safety guarantees hold for any model, under hypotheses stated in the paper.
@@ -49,6 +51,10 @@ If you use this work, please cite:
   url           = {https://arxiv.org/abs/2612.18321}
 }
 ```
+
+## Licence
+
+The code is licensed under the [Apache License 2.0](LICENSE). The ontology (ACO), its SHACL shapes, the example contracts and the ontology documentation (folders `poc/poc/ontology/`, `poc/poc/contracts/` and `docs/`) are licensed under [CC BY 4.0](LICENSE-CC-BY-4.0.txt). See [NOTICE](NOTICE).
 
 ## Contact
 

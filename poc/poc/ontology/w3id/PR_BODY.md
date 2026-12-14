@@ -1,12 +1,11 @@
-This adds `/tame`, permanent identifiers for TAME, a research project on contract-based,
-ontology-grounded and verifiable governance of LLM agents (University of Crete and FORTH-ICS).
+This updates `/tame` (TAME, Agent Contract Ontology; added in #7456) with content negotiation,
+now that the ontology has HTML documentation on GitHub Pages.
 
-- `https://w3id.org/tame/aco#` is the namespace of the Agent Contract Ontology (ACO), an
-  extension of CIDOC CRM, CRMdig and CRMinf, served as Turtle.
-- `https://w3id.org/tame/aco/0.6` is its current version IRI (release tag `v0.6`); every
-  release X.Y resolves to tag `vX.Y`.
-- `https://w3id.org/tame/aco-shapes` holds the SHACL shapes for ACO contracts.
+- `https://w3id.org/tame/aco` (and `aco-shapes`): browsers (`Accept: text/html`) get the HTML
+  documentation; RDF clients get Turtle, RDF/XML, JSON-LD or N-Triples, as they ask, with Turtle
+  as the default. Extensions (`aco.ttl`, `aco.rdf`, `aco.jsonld`, `aco.nt`) select one explicitly.
+- Versioned IRIs (`https://w3id.org/tame/aco/0.7`, and so on) still resolve to the Turtle file
+  of the release tag.
+- `https://w3id.org/tame/` now goes to the project page.
 
-Source: https://github.com/YannisTzitzikas/tame-agents
-
-The README lists the maintainers.
+The README is updated accordingly.
