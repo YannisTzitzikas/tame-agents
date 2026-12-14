@@ -6,7 +6,7 @@ This repository accompanies the paper
 > Yannis Tzitzikas and Grigorios Tsagkatakis
 > arXiv:2612.18321, 2026. **https://arxiv.org/abs/2612.18321**
 
-**Ontology**: the Agent Contract Ontology (ACO), https://w3id.org/tame/aco ([documentation](https://yannistzitzikas.github.io/tame-agents/aco/), CC BY 4.0)
+**Ontology**: the Agent Contract Ontology (ACO), https://w3id.org/tame/aco ([documentation](https://yannistzitzikas.github.io/tame-agents/aco/), CC BY 4.0; prefix `aco` on [prefix.cc](http://prefix.cc/aco); Wikidata [Q142568471](https://www.wikidata.org/wiki/Q142568471))
 
 **Tutorial slides** (an introduction by example, including the demo app): http://www.ics.forth.gr/~tzitzik/demos/tame/TAMEtutorial.pdf
 
