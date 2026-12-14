@@ -41,7 +41,7 @@ poc/
                         Java (DemoSession, DemoApp) through pom resources. Same JSON API and keys in both.
                         Monitor.trace_sink / traceSink: display-only trace for the GUI, off by default
     tests/test_poc.py   51 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
-    tests/test_ontology.py   161 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL, metadata, docs/ copies)
+    tests/test_ontology.py   162 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL, metadata, docs/ copies)
     tests/test_smvexport.py  14 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
     tests/test_demoapp.py    10 tests (every scenario's `expect`, trace hook changes no decision, API, HTTP)
   java/                 Java 21 / Maven port (package `acgov`): library, Demo, DemoApp, ModelCheck, 89 JUnit tests;
@@ -86,7 +86,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 236 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 237 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
@@ -94,7 +94,7 @@ py -3.14 -m venv .venv
 ..\.venv\Scripts\python.exe demo_app.py                      # demo GUI at http://localhost:8765/
 ```
 
-Expected baseline: 236 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 237 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
 Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (89 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`, `mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"` (demo GUI; the main class is the pom property `exec.mainClass`). It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java, and so does a change to the demo engine (`demoapp/engine.py` and `DemoSession.java` emit the same JSON keys). The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 

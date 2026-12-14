@@ -54,9 +54,10 @@ def test_every_term_has_a_label_and_a_scope_note():
 
 
 def test_object_properties_have_domain_and_range():
-    props = set(G.subjects(RDF.type, OWL.ObjectProperty))
+    # ACO's own properties; the imported CRM properties are only declared (their domains and ranges are CRM's)
+    props = {p for p in G.subjects(RDF.type, OWL.ObjectProperty) if str(p).startswith(str(ACO))}
     no_domain = [p for p in props if (p, RDFS.domain, None) not in G]
-    no_range = [p for p in props if (p, RDFS.range, None) not in G and p != ACO.records and p != ACO.member]
+    no_range = [p for p in props if (p, RDFS.range, None) not in G]
     assert no_domain == [] and no_range == []
 
 
@@ -318,3 +319,12 @@ def test_published_copies_match_the_source():
     assert (docs / "aco-shapes" / "aco-shapes.ttl").read_bytes() == shapes.read_bytes()
     version = str(G.value(URIRef("https://w3id.org/tame/aco"), OWL.versionInfo))
     assert f"Version {version}" in (docs / "aco" / "index.html").read_text(encoding="utf-8")
+
+
+def test_imported_terms_are_declared():
+    """OWL 2 DL: every CRM, CRMdig and FOAF class or property that ACO uses is declared (OOPS! P34, P35)."""
+    ext = lambda u: isinstance(u, URIRef) and str(u).startswith(("http://www.cidoc-crm.org/", "http://xmlns.com/foaf/"))
+    used_classes = {o for p in (RDFS.subClassOf, RDFS.domain, RDFS.range, RDF.type, RDF.first) for o in G.objects(None, p) if ext(o)}
+    used_props = {o for o in G.objects(None, RDFS.subPropertyOf) if ext(o)} | {p for _, p, _ in G if ext(p)}
+    assert [c for c in used_classes if (c, RDF.type, OWL.Class) not in G] == []
+    assert [p for p in used_props if not any((p, RDF.type, t) in G for t in (OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty))] == []

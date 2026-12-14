@@ -11,9 +11,10 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix vann:   <http://purl.org/vocab/vann/> .
 @prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix bibo:   <http://purl.org/ontology/bibo/> .
 
 # =====================================================================
-# Agent Contract Ontology (ACO), version 0.7.
+# Agent Contract Ontology (ACO), version 0.8.
 #
 # Namespace: https://w3id.org/tame/aco# (permanent identifier; w3id.org
 # redirects it to the published files, see ontology/w3id/ids/tame/.htaccess).
@@ -46,19 +47,22 @@
 
 <https://w3id.org/tame/aco> a owl:Ontology ;
     rdfs:label "Agent Contract Ontology (ACO)" ;
-    owl:versionIRI <https://w3id.org/tame/aco/0.7> ;
-    owl:priorVersion <https://w3id.org/tame/aco/0.6> ;
-    owl:versionInfo "0.7" ;
+    owl:versionIRI <https://w3id.org/tame/aco/0.8> ;
+    owl:priorVersion <https://w3id.org/tame/aco/0.7> ;
+    owl:versionInfo "0.8" ;
     dcterms:title "Agent Contract Ontology (ACO)"@en ;
     dcterms:description "A core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents, as used by the TAME approach (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts). Its descriptive layer is aligned with CIDOC CRM (ISO 21127), CRMdig and CRMinf; its normative layer (permissions, prohibitions, obligations, overrides) is grounded in Hohfeld's legal positions and mapped to W3C ODRL 2.2."@en ;
     dcterms:creator <https://orcid.org/0000-0001-8847-2130> ,
                     <https://orcid.org/0000-0001-6498-9450> ;
     dcterms:publisher [ a foaf:Organization ; foaf:name "Institute of Computer Science, FORTH, and Computer Science Department, University of Crete" ] ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:created "2026-12-09"^^xsd:date ;
     dcterms:issued "2026-12-09"^^xsd:date ;
     dcterms:modified "2026-12-14"^^xsd:date ;
     dcterms:bibliographicCitation "Y. Tzitzikas and G. Tsagkatakis. How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents. arXiv:2612.18321, 2026. https://arxiv.org/abs/2612.18321" ;
     dcterms:isReferencedBy <https://arxiv.org/abs/2612.18321> ;
+    dcterms:source <https://github.com/YannisTzitzikas/tame-agents> ;
+    bibo:status "Released" ;
     vann:preferredNamespacePrefix "aco" ;
     vann:preferredNamespaceUri "https://w3id.org/tame/aco#" ;
     foaf:homepage <https://yannistzitzikas.github.io/tame-agents/aco/> ;
@@ -524,6 +528,7 @@ aco:hasCondition a owl:ObjectProperty ;
 aco:hasDeadline a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "has deadline" ;
     rdfs:domain aco:Obligation ;
+    rdfs:range xsd:string ;
     rdfs:comment "Due time of an obligation, relative to its trigger, as an xsd:duration lexical form (e.g. PT1H). Each pending instance gets a concrete aco:Deadline." .
 
 aco:triggeredBy a owl:ObjectProperty ;
@@ -725,7 +730,8 @@ aco:previousEntry a owl:ObjectProperty , owl:FunctionalProperty ;
 aco:records a owl:ObjectProperty ;
     rdfs:label "records" ;
     rdfs:domain aco:LogEntry ;
-    rdfs:comment "What the entry records: a proposal, decision, approval request, override, effect or violation." .
+    rdfs:range [ owl:unionOf ( aco:Proposal aco:Decision aco:ApprovalRequest aco:Override crmdig:D10_Software_Execution aco:Violation ) ] ;
+    rdfs:comment "What the entry records: a proposal, decision, approval request, override, effect (a tool execution, crmdig:D10_Software_Execution) or violation." .
 
 # --- conditions ------------------------------------------------------
 aco:attribute a owl:ObjectProperty , owl:FunctionalProperty ;
@@ -743,6 +749,7 @@ aco:max a owl:DatatypeProperty , owl:FunctionalProperty ;
 aco:window a owl:DatatypeProperty , owl:FunctionalProperty ;
     rdfs:label "window" ;
     rdfs:domain aco:RateLimit ;
+    rdfs:range xsd:string ;
     rdfs:comment "Length of the sliding or calendar window, as an xsd:duration lexical form (e.g. P1D)." .
 
 aco:unit a owl:DatatypeProperty ;
@@ -761,6 +768,7 @@ aco:member a owl:ObjectProperty ;
     rdfs:label "member" ;
     rdfs:subPropertyOf crm:P107_has_current_or_former_member ;
     rdfs:domain crm:E74_Group ;
+    rdfs:range crm:E39_Actor ;
     rdfs:comment "A member of a trusted group such as the approved-vendor list." .
 
 aco:permittedRegion a owl:ObjectProperty , owl:FunctionalProperty ;
@@ -770,10 +778,10 @@ aco:permittedRegion a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:comment "The place within which the data must stay. A destination counts as inside if it is this place or falls within it (crm:P89_falls_within, transitively). Example: the EU; France falls within the EU, the United States does not." .
 
 aco:from a owl:DatatypeProperty ;
-    rdfs:label "from" ; rdfs:domain aco:TimeWindow ;
+    rdfs:label "from" ; rdfs:domain aco:TimeWindow ; rdfs:range rdfs:Literal ;
     rdfs:comment "Start of the window (xsd:time or xsd:dateTime)." .
 aco:until a owl:DatatypeProperty ;
-    rdfs:label "until" ; rdfs:domain aco:TimeWindow ;
+    rdfs:label "until" ; rdfs:domain aco:TimeWindow ; rdfs:range rdfs:Literal ;
     rdfs:comment "End of the window (xsd:time or xsd:dateTime)." .
 
 # --- contract metadata ------------------------------------------------
@@ -876,3 +884,56 @@ aco:hasRemedy   skos:relatedMatch odrl:remedy .
 # ODRL's inheritFrom copies the parent's rules into the child; aco:refines
 # also requires the child to stay within the parent's permissions (A2).
 aco:refines     skos:relatedMatch odrl:inheritFrom .
+
+# =====================================================================
+# Declarations of the imported terms that ACO uses (OWL 2 DL needs every
+# entity to be typed). They declare the terms, with the domains and ranges of
+# the CRM properties as in CIDOC CRM 7.1.3; the full definitions are those of
+# CIDOC CRM, CRMdig and FOAF, which ACO does not import.
+# =====================================================================
+
+crm:E1_CRM_Entity a owl:Class ; rdfs:label "E1 CRM Entity"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E5_Event a owl:Class ; rdfs:label "E5 Event"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E7_Activity a owl:Class ; rdfs:label "E7 Activity"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E13_Attribute_Assignment a owl:Class ; rdfs:label "E13 Attribute Assignment"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E21_Person a owl:Class ; rdfs:label "E21 Person"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E30_Right a owl:Class ; rdfs:label "E30 Right"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E31_Document a owl:Class ; rdfs:label "E31 Document"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E39_Actor a owl:Class ; rdfs:label "E39 Actor"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E52_Time-Span a owl:Class ; rdfs:label "E52 Time-Span"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E53_Place a owl:Class ; rdfs:label "E53 Place"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E55_Type a owl:Class ; rdfs:label "E55 Type"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E73_Information_Object a owl:Class ; rdfs:label "E73 Information Object"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E74_Group a owl:Class ; rdfs:label "E74 Group"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:E89_Propositional_Object a owl:Class ; rdfs:label "E89 Propositional Object"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crmdig:D1_Digital_Object a owl:Class ; rdfs:label "D1 Digital Object"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/extensions/crmdig/> .
+crmdig:D10_Software_Execution a owl:Class ; rdfs:label "D10 Software Execution"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/extensions/crmdig/> .
+crmdig:D14_Software a owl:Class ; rdfs:label "D14 Software"@en ; rdfs:isDefinedBy <http://www.cidoc-crm.org/extensions/crmdig/> .
+foaf:Person a owl:Class ; rdfs:label "Person"@en ; rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> .
+foaf:Organization a owl:Class ; rdfs:label "Organization"@en ; rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> .
+
+crm:P2_has_type a owl:ObjectProperty ; rdfs:label "P2 has type"@en ; rdfs:domain crm:E1_CRM_Entity ; rdfs:range crm:E55_Type ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P67_refers_to a owl:ObjectProperty ; rdfs:label "P67 refers to"@en ; rdfs:domain crm:E89_Propositional_Object ; rdfs:range crm:E1_CRM_Entity ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P107_has_current_or_former_member a owl:ObjectProperty ; rdfs:label "P107 has current or former member"@en ; rdfs:domain crm:E74_Group ; rdfs:range crm:E39_Actor ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P127_has_broader_term a owl:ObjectProperty ; rdfs:label "P127 has broader term"@en ; rdfs:domain crm:E55_Type ; rdfs:range crm:E55_Type ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P140_assigned_attribute_to a owl:ObjectProperty ; rdfs:label "P140 assigned attribute to"@en ; rdfs:domain crm:E13_Attribute_Assignment ; rdfs:range crm:E1_CRM_Entity ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P141_assigned a owl:ObjectProperty ; rdfs:label "P141 assigned"@en ; rdfs:domain crm:E13_Attribute_Assignment ; rdfs:range crm:E1_CRM_Entity ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+crm:P148_has_component a owl:ObjectProperty ; rdfs:label "P148 has component"@en ; rdfs:domain crm:E89_Propositional_Object ; rdfs:range crm:E89_Propositional_Object ; rdfs:isDefinedBy <http://www.cidoc-crm.org/cidoc-crm/> .
+
+# Metadata properties used in the ontology header, as annotation properties.
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:publisher a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:created a owl:AnnotationProperty .
+dcterms:issued a owl:AnnotationProperty .
+dcterms:modified a owl:AnnotationProperty .
+dcterms:bibliographicCitation a owl:AnnotationProperty .
+dcterms:isReferencedBy a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+bibo:status a owl:AnnotationProperty .
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+vann:preferredNamespaceUri a owl:AnnotationProperty .
+foaf:homepage a owl:AnnotationProperty .
+foaf:name a owl:AnnotationProperty .
