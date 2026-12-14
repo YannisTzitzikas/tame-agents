@@ -46,10 +46,10 @@
 # =====================================================================
 
 <https://w3id.org/tame/aco> a owl:Ontology ;
-    rdfs:label "Agent Contract Ontology (ACO)" ;
-    owl:versionIRI <https://w3id.org/tame/aco/0.8> ;
-    owl:priorVersion <https://w3id.org/tame/aco/0.7> ;
-    owl:versionInfo "0.8" ;
+    rdfs:label "Agent Contract Ontology (ACO)"@en ;
+    owl:versionIRI <https://w3id.org/tame/aco/0.9> ;
+    owl:priorVersion <https://w3id.org/tame/aco/0.8> ;
+    owl:versionInfo "0.9" ;
     dcterms:title "Agent Contract Ontology (ACO)"@en ;
     dcterms:description "A core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents, as used by the TAME approach (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts). Its descriptive layer is aligned with CIDOC CRM (ISO 21127), CRMdig and CRMinf; its normative layer (permissions, prohibitions, obligations, overrides) is grounded in Hohfeld's legal positions and mapped to W3C ODRL 2.2."@en ;
     dcterms:creator <https://orcid.org/0000-0001-8847-2130> ,
@@ -62,12 +62,14 @@
     dcterms:bibliographicCitation "Y. Tzitzikas and G. Tsagkatakis. How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents. arXiv:2612.18321, 2026. https://arxiv.org/abs/2612.18321" ;
     dcterms:isReferencedBy <https://arxiv.org/abs/2612.18321> ;
     dcterms:source <https://github.com/YannisTzitzikas/tame-agents> ;
+    dcterms:identifier <https://doi.org/10.5281/zenodo.25189215> ;
+    bibo:doi "10.5281/zenodo.25189215" ;
     bibo:status "Released" ;
     vann:preferredNamespacePrefix "aco" ;
     vann:preferredNamespaceUri "https://w3id.org/tame/aco#" ;
     foaf:homepage <https://yannistzitzikas.github.io/tame-agents/aco/> ;
     rdfs:seeAlso <https://github.com/YannisTzitzikas/tame-agents> ;
-    rdfs:comment "Core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents. Descriptive layer aligned with CIDOC CRM, CRMdig and CRMinf; normative layer grounded in Hohfeld's legal positions and mapped to the W3C ODRL 2.2 policy model (see the end of this file)." ;
+    rdfs:comment "A core ontology of agents, actions, resources, contracts and norms for the governance of LLM agents, as used by the TAME approach (Tamper-resistant, Auditable, Model-independent Enforcement of agent contracts). Its descriptive layer is aligned with CIDOC CRM (ISO 21127), CRMdig and CRMinf; its normative layer (permissions, prohibitions, obligations, overrides) is grounded in Hohfeld's legal positions and mapped to W3C ODRL 2.2."@en ;
     rdfs:seeAlso <https://www.w3.org/TR/odrl-model/> ,
                  <https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html> ,
                  <https://cidoc-crm.org/extensions/crmdig> ,
@@ -933,6 +935,8 @@ dcterms:bibliographicCitation a owl:AnnotationProperty .
 dcterms:isReferencedBy a owl:AnnotationProperty .
 dcterms:source a owl:AnnotationProperty .
 bibo:status a owl:AnnotationProperty .
+bibo:doi a owl:AnnotationProperty .
+dcterms:identifier a owl:AnnotationProperty .
 vann:preferredNamespacePrefix a owl:AnnotationProperty .
 vann:preferredNamespaceUri a owl:AnnotationProperty .
 foaf:homepage a owl:AnnotationProperty .

@@ -27,6 +27,7 @@ DOCS = HERE.parent.parent / "docs"
 A = rdflib.Namespace("https://w3id.org/tame/aco#")
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 VANN = rdflib.Namespace("http://purl.org/vocab/vann/")
+BIBO = rdflib.Namespace("http://purl.org/ontology/bibo/")
 ONT = rdflib.URIRef("https://w3id.org/tame/aco")
 PAPER = "https://arxiv.org/abs/2612.18321"
 TUTORIAL = "http://www.ics.forth.gr/~tzitzik/demos/tame/TAMEtutorial.pdf"
@@ -147,6 +148,7 @@ def aco_page(g) -> str:
         ("Publisher", names(DCTERMS.publisher)),
         ("Issued / modified", f'{lit(g, ONT, DCTERMS.issued)} / {lit(g, ONT, DCTERMS.modified)}'),
         ("Licence", f'<a href="{lic}">CC BY 4.0</a>' if lic else ""),
+        ("DOI", f'<a href="https://doi.org/{lit(g, ONT, BIBO.doi)}">{lit(g, ONT, BIBO.doi)}</a> (Zenodo archive of the code, ontology and benchmark)' if g.value(ONT, BIBO.doi) else ""),
         ("Serializations", ' '.join(f'<a href="aco.{e}">{n}</a>' for e, n in (("ttl", "Turtle"), ("rdf", "RDF/XML"), ("jsonld", "JSON-LD"), ("nt", "N-Triples")))),
         ("SHACL shapes", '<a href="https://w3id.org/tame/aco-shapes"><code>https://w3id.org/tame/aco-shapes</code></a> (<a href="../aco-shapes/">documentation</a>)'),
         ("Cite as", html.escape(lit(g, ONT, DCTERMS.bibliographicCitation))),

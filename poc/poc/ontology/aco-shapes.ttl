@@ -32,7 +32,7 @@
 <https://w3id.org/tame/aco-shapes> a owl:Ontology ;
     dcterms:title "SHACL shapes for Agent Contract Ontology (ACO) contracts"@en ;
     dcterms:description "SHACL shapes that check the structure of contracts written in the Agent Contract Ontology before they are signed."@en ;
-    owl:versionInfo "0.8" ;
+    owl:versionInfo "0.9" ;
     dcterms:creator <https://orcid.org/0000-0001-8847-2130> ,
                     <https://orcid.org/0000-0001-6498-9450> ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
