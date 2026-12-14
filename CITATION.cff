@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use TAME or the Agent Contract Ontology (ACO), please cite the paper below."
+title: "TAME: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents (code, Agent Contract Ontology, GovBench)"
+type: software
+authors:
+  - family-names: Tzitzikas
+    given-names: Yannis
+    orcid: "https://orcid.org/0000-0001-8847-2130"
+    affiliation: "University of Crete and FORTH-ICS"
+  - family-names: Tsagkatakis
+    given-names: Grigorios
+    orcid: "https://orcid.org/0000-0001-6498-9450"
+    affiliation: "University of Crete and FORTH-ICS"
+repository-code: "https://github.com/YannisTzitzikas/tame-agents"
+url: "https://yannistzitzikas.github.io/tame-agents/"
+license: Apache-2.0
+version: "0.8"
+date-released: "2026-12-14"
+keywords:
+  - AI agents
+  - LLM governance
+  - ontology
+  - CIDOC CRM
+  - ODRL
+  - runtime verification
+  - model checking
+preferred-citation:
+  type: article
+  title: "How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents"
+  authors:
+    - family-names: Tzitzikas
+      given-names: Yannis
+      orcid: "https://orcid.org/0000-0001-8847-2130"
+    - family-names: Tsagkatakis
+      given-names: Grigorios
+      orcid: "https://orcid.org/0000-0001-6498-9450"
+  year: 2026
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.18321"
+  url: "https://arxiv.org/abs/2612.18321"
