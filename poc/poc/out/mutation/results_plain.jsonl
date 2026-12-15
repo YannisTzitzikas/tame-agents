@@ -1,0 +1,269 @@
+{"id": 6, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 3, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 0, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 1, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 5, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unparseable_or_unknown_is_denied[{not json] - ..."}
+{"id": 4, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - T..."}
+{"id": 2, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 7, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 8, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 9, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 10, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 11, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.78s"}
+{"id": 12, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 14.02s"}
+{"id": 13, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 14.13s"}
+{"id": 14, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 15, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 17, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.30s"}
+{"id": 16, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.54s"}
+{"id": 19, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 20, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 18, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.85s"}
+{"id": 21, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 24, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 23, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 26, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 22, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.31s"}
+{"id": 27, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 28, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 25, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.33s"}
+{"id": 29, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 30, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.39s"}
+{"id": 31, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.13s"}
+{"id": 32, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.39s"}
+{"id": 36, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 33, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.40s"}
+{"id": 34, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.38s"}
+{"id": 35, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.41s"}
+{"id": 37, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 38, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 39, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 40, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 41, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 43, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 44, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 42, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.36s"}
+{"id": 45, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 46, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 48, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 47, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.21s"}
+{"id": 49, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 51, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 52, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 50, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.39s"}
+{"id": 54, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 55, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 56, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 53, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.51s"}
+{"id": 57, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 58, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 60, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 59, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.16s"}
+{"id": 61, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 63, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 62, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.35s"}
+{"id": 64, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_is_bound_to_the_exact_action_and_expires"}
+{"id": 65, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_is_bound_to_the_exact_action_and_expires"}
+{"id": 66, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 67, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 68, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 69, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 70, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 71, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 72, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_inviolable_norm_resists_a_full_insider_quorum"}
+{"id": 74, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 73, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_inviolable_norm_resists_a_full_insider_quorum"}
+{"id": 75, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.42s"}
+{"id": 77, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 76, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 14.21s"}
+{"id": 78, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 79, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 80, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 81, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 82, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 83, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_junior_approver_lacks_authority - assert <Verd..."}
+{"id": 84, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 85, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 86, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 88, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 89, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 87, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 90, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 91, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 92, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 93, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_inviolable_norm_resists_a_full_insider_quorum"}
+{"id": 94, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 95, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 96, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 97, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 98, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_is_bound_to_the_exact_action_and_expires"}
+{"id": 99, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 100, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 101, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 103, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 102, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.82s"}
+{"id": 105, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 104, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 106, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 107, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 108, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 109, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 110, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.46s"}
+{"id": 111, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 112, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 113, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 114, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 115, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 116, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 117, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 118, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 119, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 120, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 122, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 14.64s"}
+{"id": 121, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 123, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 124, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 16.02s"}
+{"id": 126, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 15.05s"}
+{"id": 125, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 16.76s"}
+{"id": 127, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 128, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 129, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.70s"}
+{"id": 130, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 131, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 134, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 135, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 136, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unparseable_or_unknown_is_denied[{not json] - ..."}
+{"id": 133, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_monitor_fails_safe_on_internal_error - assert ..."}
+{"id": 132, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_monitor_fails_safe_on_internal_error - assert ..."}
+{"id": 137, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unparseable_or_unknown_is_denied[{not json] - ..."}
+{"id": 139, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 140, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 138, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - A..."}
+{"id": 144, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 142, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_missed_obligation_suspends_agent - assert <Ver..."}
+{"id": 145, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 146, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 141, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_missed_obligation_suspends_agent - assert <Ver..."}
+{"id": 143, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_missed_obligation_suspends_agent - assert <Ver..."}
+{"id": 147, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.32s"}
+{"id": 151, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 148, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.38s"}
+{"id": 149, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.52s"}
+{"id": 150, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.29s"}
+{"id": 152, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.96s"}
+{"id": 153, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.75s"}
+{"id": 155, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 156, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 154, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.08s"}
+{"id": 157, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 158, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 159, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 161, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 162, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 163, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 160, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.55s"}
+{"id": 165, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 166, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 167, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 164, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.58s"}
+{"id": 168, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 169, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 172, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 173, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 170, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.15s"}
+{"id": 171, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.60s"}
+{"id": 175, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 176, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 174, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.17s"}
+{"id": 178, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 177, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 179, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 182, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 180, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 181, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.42s"}
+{"id": 183, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 184, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 186, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 185, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 187, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 188, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 189, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 190, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 193, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 194, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 195, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 191, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.45s"}
+{"id": 196, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 192, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.89s"}
+{"id": 197, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 198, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 199, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.39s"}
+{"id": 200, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.31s"}
+{"id": 201, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.16s"}
+{"id": 202, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.06s"}
+{"id": 203, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.28s"}
+{"id": 204, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.10s"}
+{"id": 205, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.15s"}
+{"id": 207, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 209, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 208, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 206, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.36s"}
+{"id": 212, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 210, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.13s"}
+{"id": 213, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 211, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.84s"}
+{"id": 214, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 215, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 216, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 217, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 219, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 220, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 221, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 222, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 223, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - assert <..."}
+{"id": 218, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.29s"}
+{"id": 224, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 225, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 227, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 228, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 230, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 226, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 14.64s"}
+{"id": 229, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_override_by_authorized_human_allows_once - ass..."}
+{"id": 232, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 231, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.80s"}
+{"id": 233, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 235, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 237, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 234, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.29s"}
+{"id": 236, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.25s"}
+{"id": 238, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 239, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.81s"}
+{"id": 240, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 241, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 242, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 243, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 244, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 246, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 245, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_budgets_are_partitioned_not_copied - assert <V..."}
+{"id": 247, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 248, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 249, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 250, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 251, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 253, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 254, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 252, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 255, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 256, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - A..."}
+{"id": 259, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 260, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_contract_edited_after_signing_is_rejected_and_agent_fails_safe"}
+{"id": 261, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 257, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_missed_obligation_suspends_agent - assert <Ver..."}
+{"id": 262, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 258, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 13.57s"}
+{"id": 263, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 264, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - a..."}
+{"id": 266, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_second_authority_still_binds_when_own_contract_drops_prohibition"}
+{"id": 268, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_unknown_arguments_are_rejected_not_ignored - A..."}
+{"id": 267, "tests_plain_fail": true, "tests_plain_detail": "tests/test_poc.py::test_child_cannot_grant_more_than_parent - Assertio..."}
+{"id": 265, "tests_plain_fail": false, "tests_plain_detail": "43 passed, 8 deselected in 12.03s"}

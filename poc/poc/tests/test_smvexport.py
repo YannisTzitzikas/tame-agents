@@ -86,6 +86,45 @@ def test_export_declares_every_invariant(ab, tmp_path):
     assert text == ab.to_smv()                 # deterministic
 
 
+def _edited_monitor(monkeypatch, old: str, new: str):
+    """Put a Monitor class compiled from an edited copy of monitor.py in the scenario."""
+    import types
+    from pathlib import Path
+    from acgov import scenario
+    src = (Path(sx.__file__).parent / "monitor.py").read_text(encoding="utf-8")
+    assert old in src
+    mod = types.ModuleType("acgov._edited_monitor")
+    mod.__package__ = "acgov"
+    exec(compile(src.replace(old, new), "<edited monitor.py>", "exec"), mod.__dict__)
+    monkeypatch.setattr(scenario, "Monitor", mod.Monitor)
+
+
+BINDING = "if o.action_hash != term.hash or dyn.state.clock > o.expires_at:"
+
+
+@pytest.mark.parametrize("new, message", [
+    ("if dyn.state.clock > o.expires_at:", "exempts norms for"),        # action binding dropped
+    ("if o.action_hash != term.hash:", "still exempts norms a day later"),  # expiry dropped
+])
+def test_override_binding_and_expiry_are_checked_not_assumed(monkeypatch, new, message):
+    """The pools file an override under the action it was made for, and a tick expires every
+    override. A monitor without the binding or the expiry check must be refused by the exporter
+    (mutation analysis found that such monitors otherwise got a nuXmv proof although unsafe)."""
+    _edited_monitor(monkeypatch, BINDING, new)
+    with pytest.raises(AssertionError, match=message):
+        sx.Abstraction()
+
+
+def test_one_value_domains_are_padded(monkeypatch):
+    """A monitor that never escalates leaves the request slot with one signature shape; nuXmv
+    would turn that variable into a constant and reject its init()."""
+    import re
+    _edited_monitor(monkeypatch, "        if soft:\n", "        if False:\n")
+    text = sx.Abstraction().to_smv()
+    assert not re.search(r"^\s+\w+ : \{\w+\};", text, flags=re.M)
+    assert "x_act : {none," in text and "a_never}" in text.split("x_act :")[1].split("\n")[0]
+
+
 # ---------------------------------------------------------------- nuXmv
 needs_nuxmv = pytest.mark.skipif(not sx.nuxmv_command(), reason="nuXmv not installed")
 

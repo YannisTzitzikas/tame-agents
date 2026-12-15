@@ -1,0 +1,25 @@
+mutants analysed: 269  (observable in the depth-4 state space: 197; no observable difference: 72)
+unsafe (an invariant can be violated): 71  (bounded depth 4: 57; random walks only: 7; nuXmv: 64 of 258 checked)
+fail-stop (an exception escapes the wrapper, no invariant violated): 11
+
+method                                 kills observable      kills unsafe
+all unit tests (51)                         195/197 (99%)       71/71 (100%)
+example tests (48, no model checking)       195/197 (99%)       71/71 (100%)
+honest scenario (17 steps)                  151/197 (77%)        52/71 (73%)
+attack suite (12 attacks)                    55/197 (28%)        46/71 (65%)
+random walks (300 x 40)                      64/197 (32%)        64/71 (90%)
+bounded BFS (depth 4)                        68/197 (35%)        57/71 (80%)
+nuXmv (unbounded)                            64/197 (32%)        64/71 (90%)
+example tests + honest + attacks            195/197 (99%)       71/71 (100%)
+
+unsafe mutants missed by the tests, the honest scenario and the attack suite:
+
+by operator (observable / unsafe / total):
+  CRP: 0 / 0 / 11
+  ENR: 17 / 7 / 25
+  FNR: 1 / 0 / 2
+  LCR: 10 / 6 / 18
+  NEG: 31 / 15 / 31
+  ROR: 41 / 17 / 51
+  SDL: 89 / 24 / 121
+  UOD: 8 / 2 / 10

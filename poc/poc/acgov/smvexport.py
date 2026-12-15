@@ -413,8 +413,27 @@ class Abstraction:
                 break
             N = newN
         self.N = N
+        self._check_binding()
         self.reusable = self._reusable()
         self.groups = self._groups()
+
+    def _check_binding(self):
+        """The pools file an override under the action it was made for, and a tick expires every
+        override. Both are properties of the monitor, so check them on the real code instead of
+        assuming them: an override must exempt nothing for any other action, and nothing for its
+        own action after a day. (Found by mutation analysis: without this check, a monitor that
+        skips the action binding or the expiry got a nuXmv proof although it is unsafe.)"""
+        termed = [b for b in self.acts if b.term is not None]
+        made = [(self.acts[i], self._with_shape(self.acts[i], S, sh)[0]) for (i, S, sh) in self.req_facts if sh]
+        made += [(self.acts[i], self._insider_override(self.acts[i], S)[0]) for (i, S) in self.ins_facts]
+        for a, dyn in made:
+            for b in termed:
+                if b.term.hash != a.term.hash:
+                    assert not self.mon.valid_exemptions(b.term, dyn), \
+                        f"an override made for '{a.label}' exempts norms for '{b.label}'"
+            dyn.state.clock += 1440
+            assert not self.mon.valid_exemptions(a.term, dyn), \
+                f"an override made for '{a.label}' still exempts norms a day later"
 
     def _reusable(self) -> bool:
         """Does an override that has reached max_uses still exempt anything? (single use)"""
@@ -540,14 +559,22 @@ class SmvWriter:
         for c in SATURATED:
             w(f"  {c} : 0..{ab.caps[c]};   -- saturating: next value is min(.., {ab.caps[c]})")
         w(f"  last_raw : {{none, {', '.join(a.name for a in esc_acts) or 'a_never'}}};")
-        w(f"  lr_s : {{{', '.join(sorted(set(self.sid.values())))}}};")
-        w(f"  lr_sh : {{{', '.join(sorted(self.shid.values(), key=lambda s: int(s[2:])))}}};")
+        # nuXmv turns a one-value variable into a constant and then rejects its init(): pad such
+        # domains with a value that is never assigned (happens for monitors that never escalate)
+        lr_s = sorted(set(self.sid.values()))
+        lr_sh = sorted(self.shid.values(), key=lambda s: int(s[2:]))
+        w(f"  lr_s : {{{', '.join(lr_s + (['s_never'] if len(lr_s) < 2 else []))}}};")
+        w(f"  lr_sh : {{{', '.join(lr_sh + (['sh_never'] if len(lr_sh) < 2 else []))}}};")
         w("  lr_today : boolean;\n  lr_used : boolean;")
         w(f"  last_denied : {{none, {', '.join(a.name for a in ab.deniable) or 'a_never'}}};")
         for g in groups:
             w(f"  {g.name} : 0..2;   -- {acts[g.act].label}: exempts {sorted(g.eff)}, "
               f"I5 {'ok' if g.indep else 'FAILS'}{', used' if g.used else ''}")
-        w(f"  x_act : {{none, {', '.join(a.name for a in acts)}}};   -- effect of the last step")
+        # `sub` may name the placeholder a_never (via RETRY / INSIDER_OVERRIDE) when nothing is ever
+        # escalated or denied; it is never reached, but x_act's type must contain it (else nuXmv
+        # reports an out-of-range assignment)
+        never = ["a_never"] if not esc_acts or not ab.deniable else []
+        w(f"  x_act : {{none, {', '.join([a.name for a in acts] + never)}}};   -- effect of the last step")
         w("  x_verdict : {Idle, Allow, Deny, Escalate, Miss};   -- verdict of the last step")
         for v in ("x_allow", "x_fu", "x_fu_bad", "x_i1b", "x_i2f", "x_i5", "x_wf"):
             w(f"  {v} : boolean;")

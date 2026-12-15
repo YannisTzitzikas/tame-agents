@@ -36,11 +36,11 @@ the audit log). It opens http://localhost:8765/ ; Ctrl+C stops it:
 
     ..\.venv\Scripts\python.exe demo_app.py
 
-Tests, fast suite without nuXmv (229 tests, about 35 s):
+Tests, fast suite without nuXmv (232 tests, about 35 s):
 
     ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
 
-Tests, full suite with nuXmv (237 tests, about 4.5 min):
+Tests, full suite with nuXmv (240 tests, about 4.5 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q
 
@@ -53,6 +53,14 @@ nuXmv binary in poc\tools:
 Value of verification (how often each mutant is visible):
 
     ..\.venv\Scripts\python.exe value_of_verification.py
+
+Systematic mutation analysis (269 generated mutants of the monitor against
+tests, attacks, exhaustive search and nuXmv; results in poc\poc\out\mutation):
+
+    ..\.venv\Scripts\python.exe mutation_analysis.py
+    ..\.venv\Scripts\python.exe mutation_analysis.py --plain-tests
+    ..\.venv\Scripts\python.exe mutation_analysis.py --nuxmv
+    ..\.venv\Scripts\python.exe mutation_analysis.py --summary
 
 Outputs of demo.py are written to poc\poc\out (audit_log.json,
 audit_log_crm.ttl).

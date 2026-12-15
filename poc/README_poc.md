@@ -7,7 +7,7 @@ pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
 python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
-python -m pytest -q         # 237 tests (about 4–5 min with nuXmv; -m "not nuxmv": 229 tests, about 35 s)
+python -m pytest -q         # 240 tests (about 4–5 min with nuXmv; -m "not nuxmv": 232 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -90,6 +90,33 @@ What the table shows:
 
 `test_conventional_tests_miss_bugs_that_verification_catches` checks the first two columns.
 
+### Systematic mutation analysis
+
+The six mutants above were chosen by hand. `mutation_analysis.py` generates mutants of `acgov/monitor.py` mechanically, with standard operators: relational and boolean operators, negated conditions, removed `not`, swapped constants and enum members, `all`/`any` and `min`/`max`, and deleted statements. Lines that exist only for the hand-made mutants or for the GUI's display trace are not mutated. Each mutant replaces the Monitor class and is examined by every method. Results (December 2026):
+
+- 269 mutants. 72 make no observable difference anywhere in the depth-4 state space (44,775 transitions). 11 are fail-stop: an exception escapes the wrapper and nothing is executed.
+- 71 are **unsafe**: some run violates an invariant (I1 budget, I2 personal data, I5 overrides).
+
+| Method | Unsafe mutants caught (of 71) |
+| --- | --- |
+| example tests (the 48 tests of `test_poc.py` that do not run the model checker) | 71 |
+| honest 17-step scenario (some decision differs) | 52 |
+| attack suite (12 attacks) | 46 |
+| random walks (300 walks of 40 steps) | 64 |
+| exhaustive search, depth 4 | 57 |
+| nuXmv, unbounded (every counterexample replays as a real violation) | 64 |
+
+- nuXmv was run on the 258 mutants that are not fail-stop: 134 proved safe, 64 violated, and 60 refused by the exporter because the mutant breaks one of the abstraction's checked assumptions (45 the taint replay condition, 6 the override binding below, 9 raise an exception during extraction). No mutant that the other methods show to be unsafe gets a proof.
+- 7 unsafe mutants are found by nuXmv but by neither the depth-4 search nor the random walks: they need long runs. 7 others are found by the random walks but not at depth 4 (an override used for a different action).
+- The example tests catch every unsafe generated mutant: these are mostly local bugs, which the tests (written for the same rules) cover. The hand-made mutants above are the subtle cases.
+
+**What the mutation analysis found in the verification tool.** The first run gave a nuXmv *proof* for 5 unsafe mutants: monitors that let an override approved for one action exempt another. The SMV pools file overrides under the action they were made for, and assumed, without checking, that the monitor binds them to it (and expires them at a tick). The exporter now checks both on the real monitor and refuses a monitor that breaks them (`test_override_binding_and_expiry_are_checked_not_assumed`). The run also exposed an exporter crash when a variable has a single value (a monitor that never escalates); such domains are now padded (`test_one_value_domains_are_padded`).
+
+    python mutation_analysis.py                  # all methods but nuXmv, about 30 min on 7 processes
+    python mutation_analysis.py --plain-tests    # the example tests only
+    python mutation_analysis.py --nuxmv          # nuXmv for every mutant (about 1 hour on 6 processes, WSL)
+    python mutation_analysis.py --summary        # tables from out/mutation/
+
 ## Unbounded verification with nuXmv
 
 `acgov/smvexport.py` removes the depth bound. It builds a finite abstraction of the wrapper and the same chaotic environment, writes it in SMV (`out/smv/acgov_*.smv`), and has nuXmv's IC3 engine decide I1–I6 over **all** reachable states: runs of any length, over any number of days.
@@ -103,12 +130,12 @@ What the table shows:
 - obligations come from `Wrapper._fulfil_obligations`;
 - taint: proposals whose typing depends on it get a second, "tainted" action (from the real adapters), and which executed proposals taint the session comes from running `Wrapper._execute`.
 
-Mutations of the monitor and wrapper therefore reach the SMV model automatically.
+Mutations of the monitor and wrapper therefore reach the SMV model automatically, or the export fails: what the abstraction assumes about the monitor is checked on the real code (see "Systematic mutation analysis").
 
 **The abstraction is sound**: every concrete run has an abstract counterpart.
 - **Money** is counted in units of 100 EUR, the gcd of all amounts and limits. The daily counters saturate one unit above the largest limit they are compared with, so every condition `used + amount <= max` stays exact.
 - **Time** moves only by TICK_DAY, as in `modelcheck`. A tick resets the daily counters, expires every override (TTLs are shorter than a day) and turns missed obligations into suspension.
-- **Older overrides** lose their identity. They are counted in pools keyed by (action, norms they validly exempt, independent I5 verdict), saturating at 2. Which override a use consumes is a nondeterministic choice.
+- **Older overrides** lose their identity. They are counted in pools keyed by (action, norms they validly exempt, independent I5 verdict), saturating at 2. Which override a use consumes is a nondeterministic choice. That an override exempts nothing for any other action, and nothing a day later, is checked on the real monitor at export time.
 - **The pending request**, the only one the environment can still sign, keeps its exact signature state.
 - **Taint** is one Boolean that never resets. An assertion checks that the clean form of a taint-sensitive proposal is never escalated and is denied only in suspension, so replaying a remembered action (RETRY, INSIDER_OVERRIDE) stays exact. I2 also checks, with a world-level `read_pii` flag, that no free text leaves the EU after a read of personal data.
 - **The audit log** is not modelled. I4 becomes "every effect follows an Allow in the same step" and I6 becomes "no effect deletes log entries"; the hash chain itself is covered by the Python tests.
@@ -192,8 +219,9 @@ demo.py                 end-to-end walkthrough
 demo_app.py             starts the demo GUI (Python engine)
 demoapp/                demo app: engine.py, server.py, web/ (GUI) and scenarios/ (JSON); shared with Java
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
+mutation_analysis.py    269 generated mutants of the monitor against every method (tests, attacks, search, nuXmv)
 tests/test_poc.py       51 tests: axioms, principles, attacks, model checking, testing vs. verification
-tests/test_smvexport.py 14 tests: abstraction vs. real monitor, nuXmv proofs and mutants
+tests/test_smvexport.py 17 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  162 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 tests/test_demoapp.py   10 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/

@@ -35,6 +35,7 @@ poc/
     ontology/aco-shapes.ttl  SHACL shapes for contracts (acgov/shapes.py, pyshacl; Java: Shapes, jena-shacl)
     contracts/*.ttl     L0 constitution, L2 purchasing, L4 ProcurementBot-17, data-owner policy
     demo.py             end-to-end walkthrough (7 sections)
+    mutation_analysis.py  systematic mutation analysis of the monitor (see Unbounded verification)
     demo_app.py         starts the demo GUI (python -m demoapp); see demoapp/README.md
     demoapp/            demo app: engine.py + server.py (stdlib http.server), web/ (plain HTML/JS GUI) and
                         scenarios/*.json (scripts with expected outcomes); web/ and scenarios/ are shared with
@@ -42,7 +43,7 @@ poc/
                         Monitor.trace_sink / traceSink: display-only trace for the GUI, off by default
     tests/test_poc.py   51 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
     tests/test_ontology.py   162 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL, metadata, docs/ copies)
-    tests/test_smvexport.py  14 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
+    tests/test_smvexport.py  17 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
     tests/test_demoapp.py    10 tests (every scenario's `expect`, trace hook changes no decision, API, HTTP)
   java/                 Java 21 / Maven port (package `acgov`): library, Demo, DemoApp, ModelCheck, 89 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
@@ -86,7 +87,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 237 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 240 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
@@ -94,7 +95,7 @@ py -3.14 -m venv .venv
 ..\.venv\Scripts\python.exe demo_app.py                      # demo GUI at http://localhost:8765/
 ```
 
-Expected baseline: 237 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 240 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
 Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (89 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`, `mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"` (demo GUI; the main class is the pom property `exec.mainClass`). It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java, and so does a change to the demo engine (`demoapp/engine.py` and `DemoSession.java` emit the same JSON keys). The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 
@@ -107,6 +108,8 @@ Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (89 te
 - nuXmv drops into an interactive prompt when a script aborts: always run it with stdin closed.
 - `SAT` is a reserved word in SMV.
 - Adding an environment event to `modelcheck.ENV_EVENTS` makes the exporter fail loudly until it is modelled.
+- What the abstraction assumes about the monitor is checked on the real code at export time, and the export fails otherwise: the taint replay condition, and (since the Dec 2026 mutation analysis) that an override exempts nothing for another action or after a tick. Without the latter check, 5 unsafe generated mutants got a nuXmv proof.
+- `mutation_analysis.py` (from `poc/poc/`): 269 generated mutants of `monitor.py` against the example tests, honest scenario, attack suite, random walks, depth-4 search and nuXmv; results in `out/mutation/` (`--summary` prints the tables). Expected: 71 unsafe; nuXmv proves 134, finds 64 (all replay), refuses 60, proves none of the unsafe ones.
 
 ## Paper
 

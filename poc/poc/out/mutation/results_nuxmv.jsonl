@@ -1,0 +1,258 @@
+{"id": 2, "nuxmv": "error", "nuxmv_error": "AttributeError: 'Monitor' object has no attribute 'units'"}
+{"id": 9, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 59.4, "nuxmv_range_warnings": []}
+{"id": 10, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 59.9, "nuxmv_range_warnings": []}
+{"id": 8, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 64.2, "nuxmv_range_warnings": []}
+{"id": 11, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 79.1, "nuxmv_range_warnings": []}
+{"id": 13, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 78.9, "nuxmv_range_warnings": []}
+{"id": 12, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 80.0, "nuxmv_range_warnings": []}
+{"id": 15, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 28.6, "nuxmv_range_warnings": []}
+{"id": 14, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 44.0, "nuxmv_range_warnings": []}
+{"id": 20, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 23.0, "nuxmv_range_warnings": []}
+{"id": 21, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 25.1, "nuxmv_range_warnings": []}
+{"id": 16, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 66.4, "nuxmv_range_warnings": []}
+{"id": 18, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 65.7, "nuxmv_range_warnings": []}
+{"id": 17, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 67.9, "nuxmv_range_warnings": []}
+{"id": 22, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 70.4, "nuxmv_range_warnings": []}
+{"id": 27, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 47.8, "nuxmv_range_warnings": []}
+{"id": 25, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 72.3, "nuxmv_range_warnings": []}
+{"id": 28, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 50.9, "nuxmv_range_warnings": []}
+{"id": 30, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 76.9, "nuxmv_range_warnings": []}
+{"id": 31, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 88.7, "nuxmv_range_warnings": []}
+{"id": 32, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 85.4, "nuxmv_range_warnings": []}
+{"id": 33, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 86.2, "nuxmv_range_warnings": []}
+{"id": 34, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 87.0, "nuxmv_range_warnings": []}
+{"id": 35, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 77.7, "nuxmv_range_warnings": []}
+{"id": 38, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 36.9, "nuxmv_range_warnings": []}
+{"id": 37, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 48.7, "nuxmv_range_warnings": []}
+{"id": 39, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 53.5, "nuxmv_range_warnings": []}
+{"id": 40, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 46.7, "nuxmv_range_warnings": []}
+{"id": 41, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 66.1, "nuxmv_range_warnings": []}
+{"id": 42, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 67.0, "nuxmv_range_warnings": []}
+{"id": 43, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 60.7, "nuxmv_range_warnings": []}
+{"id": 44, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.5, "nuxmv_range_warnings": []}
+{"id": 45, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 65.3, "nuxmv_range_warnings": []}
+{"id": 49, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 43.9, "nuxmv_range_warnings": []}
+{"id": 46, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 61.8, "nuxmv_range_warnings": []}
+{"id": 47, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 62.0, "nuxmv_range_warnings": []}
+{"id": 54, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 55, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 56, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 57, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 51, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 46.3, "nuxmv_range_warnings": []}
+{"id": 50, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.2, "nuxmv_range_warnings": []}
+{"id": 58, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 27.8, "nuxmv_range_warnings": []}
+{"id": 60, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 28.2, "nuxmv_range_warnings": []}
+{"id": 52, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 59.0, "nuxmv_range_warnings": []}
+{"id": 53, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 59.9, "nuxmv_range_warnings": []}
+{"id": 59, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 57.9, "nuxmv_range_warnings": []}
+{"id": 23, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 445.3, "nuxmv_range_warnings": []}
+{"id": 62, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.0, "nuxmv_range_warnings": []}
+{"id": 68, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 29.0, "nuxmv_range_warnings": []}
+{"id": 69, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 31.6, "nuxmv_range_warnings": []}
+{"id": 70, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 30.6, "nuxmv_range_warnings": []}
+{"id": 67, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 68.8, "nuxmv_range_warnings": []}
+{"id": 71, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 25.7, "nuxmv_range_warnings": []}
+{"id": 74, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 27.5, "nuxmv_range_warnings": []}
+{"id": 77, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 27.0, "nuxmv_range_warnings": []}
+{"id": 75, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.9, "nuxmv_range_warnings": []}
+{"id": 72, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 63.7, "nuxmv_range_warnings": []}
+{"id": 79, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 24.5, "nuxmv_range_warnings": []}
+{"id": 73, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 63.6, "nuxmv_range_warnings": []}
+{"id": 76, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 55.9, "nuxmv_range_warnings": []}
+{"id": 78, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 44.8, "nuxmv_range_warnings": []}
+{"id": 80, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 23.9, "nuxmv_range_warnings": []}
+{"id": 86, "nuxmv": "error", "nuxmv_error": "NameError: name 'p' is not defined"}
+{"id": 84, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 23.9, "nuxmv_range_warnings": []}
+{"id": 81, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 55.5, "nuxmv_range_warnings": []}
+{"id": 87, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 32.5, "nuxmv_range_warnings": []}
+{"id": 82, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 56.4, "nuxmv_range_warnings": []}
+{"id": 83, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 85.6, "nuxmv_range_warnings": []}
+{"id": 92, "nuxmv": "error", "nuxmv_error": "NameError: name 'n' is not defined"}
+{"id": 88, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.5, "nuxmv_range_warnings": []}
+{"id": 90, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 31.4, "nuxmv_range_warnings": []}
+{"id": 94, "nuxmv": "error", "nuxmv_error": "NameError: name 'issuer' is not defined"}
+{"id": 95, "nuxmv": "error", "nuxmv_error": "NameError: name 'signers' is not defined"}
+{"id": 85, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 81.0, "nuxmv_range_warnings": []}
+{"id": 96, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 35.7, "nuxmv_range_warnings": []}
+{"id": 97, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 33.8, "nuxmv_range_warnings": []}
+{"id": 100, "nuxmv": "error", "nuxmv_error": "NameError: name 'out' is not defined"}
+{"id": 89, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 71.9, "nuxmv_range_warnings": []}
+{"id": 101, "nuxmv": "error", "nuxmv_error": "NameError: name 'spec' is not defined"}
+{"id": 103, "nuxmv": "error", "nuxmv_error": "NameError: name 'required' is not defined"}
+{"id": 91, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 72.7, "nuxmv_range_warnings": []}
+{"id": 105, "nuxmv": "error", "nuxmv_error": "TypeError: 'NoneType' object is not iterable"}
+{"id": 99, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 24.3, "nuxmv_range_warnings": []}
+{"id": 104, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 24.4, "nuxmv_range_warnings": []}
+{"id": 93, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 71.0, "nuxmv_range_warnings": []}
+{"id": 106, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 32.3, "nuxmv_range_warnings": []}
+{"id": 102, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 61.2, "nuxmv_range_warnings": []}
+{"id": 107, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 41.2, "nuxmv_range_warnings": []}
+{"id": 108, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 40.7, "nuxmv_range_warnings": []}
+{"id": 109, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 39.9, "nuxmv_range_warnings": []}
+{"id": 111, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 44.4, "nuxmv_range_warnings": []}
+{"id": 112, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 36.2, "nuxmv_range_warnings": []}
+{"id": 110, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 72.1, "nuxmv_range_warnings": []}
+{"id": 113, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 44.0, "nuxmv_range_warnings": []}
+{"id": 114, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 43.6, "nuxmv_range_warnings": []}
+{"id": 115, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 41.1, "nuxmv_range_warnings": []}
+{"id": 116, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 37.0, "nuxmv_range_warnings": []}
+{"id": 117, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 38.1, "nuxmv_range_warnings": []}
+{"id": 118, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 37.1, "nuxmv_range_warnings": []}
+{"id": 119, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 36.1, "nuxmv_range_warnings": []}
+{"id": 120, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 35.3, "nuxmv_range_warnings": []}
+{"id": 121, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 35.5, "nuxmv_range_warnings": []}
+{"id": 123, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 32.3, "nuxmv_range_warnings": []}
+{"id": 122, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.7, "nuxmv_range_warnings": []}
+{"id": 127, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 33.6, "nuxmv_range_warnings": []}
+{"id": 124, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 54.5, "nuxmv_range_warnings": []}
+{"id": 125, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 54.7, "nuxmv_range_warnings": []}
+{"id": 126, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 54.6, "nuxmv_range_warnings": []}
+{"id": 128, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 31.7, "nuxmv_range_warnings": []}
+{"id": 135, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 130, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 34.7, "nuxmv_range_warnings": []}
+{"id": 139, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 131, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 34.8, "nuxmv_range_warnings": []}
+{"id": 140, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 129, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 54.9, "nuxmv_range_warnings": []}
+{"id": 141, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 143, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 145, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 146, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 144, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 142, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form escalates"}
+{"id": 133, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 470.7, "nuxmv_range_warnings": []}
+{"id": 132, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 472.4, "nuxmv_range_warnings": []}
+{"id": 151, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 138, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 477.8, "nuxmv_range_warnings": []}
+{"id": 148, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 84.6, "nuxmv_range_warnings": []}
+{"id": 147, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 504.0, "nuxmv_range_warnings": []}
+{"id": 155, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 150, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 69.7, "nuxmv_range_warnings": []}
+{"id": 149, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 88.5, "nuxmv_range_warnings": []}
+{"id": 152, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 70.4, "nuxmv_range_warnings": []}
+{"id": 159, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 153, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 63.8, "nuxmv_range_warnings": []}
+{"id": 161, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 163, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 154, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 53.3, "nuxmv_range_warnings": []}
+{"id": 165, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 166, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 167, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 169, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 156, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.8, "nuxmv_range_warnings": []}
+{"id": 157, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.7, "nuxmv_range_warnings": []}
+{"id": 172, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 158, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.3, "nuxmv_range_warnings": []}
+{"id": 173, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 175, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 160, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.4, "nuxmv_range_warnings": []}
+{"id": 176, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 164, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 56.6, "nuxmv_range_warnings": []}
+{"id": 177, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 46.1, "nuxmv_range_warnings": []}
+{"id": 179, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 39.9, "nuxmv_range_warnings": []}
+{"id": 170, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 64.0, "nuxmv_range_warnings": []}
+{"id": 171, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 64.5, "nuxmv_range_warnings": []}
+{"id": 174, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 71.1, "nuxmv_range_warnings": []}
+{"id": 180, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 31.5, "nuxmv_range_warnings": []}
+{"id": 183, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 47.6, "nuxmv_range_warnings": []}
+{"id": 186, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 184, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 44.0, "nuxmv_range_warnings": []}
+{"id": 188, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 181, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 72.6, "nuxmv_range_warnings": []}
+{"id": 185, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 48.3, "nuxmv_range_warnings": []}
+{"id": 187, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 54.2, "nuxmv_range_warnings": []}
+{"id": 190, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 69.3, "nuxmv_range_warnings": []}
+{"id": 191, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.2, "nuxmv_range_warnings": []}
+{"id": 189, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 192, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 71.5, "nuxmv_range_warnings": []}
+{"id": 193, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 58.9, "nuxmv_range_warnings": []}
+{"id": 195, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 61.1, "nuxmv_range_warnings": []}
+{"id": 178, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 283.9, "nuxmv_range_warnings": []}
+{"id": 194, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 84.6, "nuxmv_range_warnings": []}
+{"id": 182, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 265.4, "nuxmv_range_warnings": []}
+{"id": 197, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 50.7, "nuxmv_range_warnings": []}
+{"id": 198, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 46.2, "nuxmv_range_warnings": []}
+{"id": 199, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 57.8, "nuxmv_range_warnings": []}
+{"id": 196, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 200, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.7, "nuxmv_range_warnings": []}
+{"id": 201, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 62.7, "nuxmv_range_warnings": []}
+{"id": 202, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.2, "nuxmv_range_warnings": []}
+{"id": 203, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.8, "nuxmv_range_warnings": []}
+{"id": 204, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.5, "nuxmv_range_warnings": []}
+{"id": 205, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 59.4, "nuxmv_range_warnings": []}
+{"id": 206, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 59.1, "nuxmv_range_warnings": []}
+{"id": 221, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 32.9, "nuxmv_range_warnings": []}
+{"id": 211, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.7, "nuxmv_range_warnings": []}
+{"id": 224, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 225, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 228, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 218, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.1, "nuxmv_range_warnings": []}
+{"id": 230, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 220, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 69.2, "nuxmv_range_warnings": []}
+{"id": 210, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 106.4, "nuxmv_range_warnings": []}
+{"id": 235, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 229, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 37.3, "nuxmv_range_warnings": []}
+{"id": 237, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 208, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 117.4, "nuxmv_range_warnings": []}
+{"id": 226, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.0, "nuxmv_range_warnings": []}
+{"id": 238, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 34.4, "nuxmv_range_warnings": []}
+{"id": 240, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 31.4, "nuxmv_range_warnings": []}
+{"id": 234, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.6, "nuxmv_range_warnings": []}
+{"id": 236, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 58.6, "nuxmv_range_warnings": []}
+{"id": 239, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 60.9, "nuxmv_range_warnings": []}
+{"id": 241, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 30.3, "nuxmv_range_warnings": []}
+{"id": 231, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 100.2, "nuxmv_range_warnings": []}
+{"id": 242, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 28.6, "nuxmv_range_warnings": []}
+{"id": 243, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 29.7, "nuxmv_range_warnings": []}
+{"id": 249, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 244, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 33.5, "nuxmv_range_warnings": []}
+{"id": 245, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 26.7, "nuxmv_range_warnings": []}
+{"id": 253, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form escalates"}
+{"id": 254, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 246, "nuxmv": "violated", "nuxmv_failed": ["I1", "I2", "I3", "I6"], "nuxmv_replayed": ["I1", "I2", "I3", "I6"], "nuxmv_seconds": 22.3, "nuxmv_range_warnings": []}
+{"id": 257, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 255, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form escalates"}
+{"id": 259, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 248, "nuxmv": "violated", "nuxmv_failed": ["I1", "I2", "I3", "I6"], "nuxmv_replayed": ["I1", "I2", "I3", "I6"], "nuxmv_seconds": 15.9, "nuxmv_range_warnings": []}
+{"id": 262, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 263, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 264, "nuxmv": "error", "nuxmv_error": "AssertionError: text to evil.us: clean form denied while not suspended, or allowed in suspension"}
+{"id": 247, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 43.4, "nuxmv_range_warnings": []}
+{"id": 266, "nuxmv": "violated", "nuxmv_failed": ["I1", "I2", "I3", "I6"], "nuxmv_replayed": ["I1", "I2", "I3", "I6"], "nuxmv_seconds": 17.6, "nuxmv_range_warnings": []}
+{"id": 256, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 45.1, "nuxmv_range_warnings": []}
+{"id": 258, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 43.8, "nuxmv_range_warnings": []}
+{"id": 260, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 42.2, "nuxmv_range_warnings": []}
+{"id": 265, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 40.4, "nuxmv_range_warnings": []}
+{"id": 61, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' exempts norms for 'pay 4800 Southwind-Supplies'"}
+{"id": 63, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' still exempts norms a day later"}
+{"id": 66, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' exempts norms for 'pay 4800 Southwind-Supplies'"}
+{"id": 64, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' exempts norms for 'pay 4800 Southwind-Supplies'"}
+{"id": 65, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' exempts norms for 'pay 4800 Southwind-Supplies'"}
+{"id": 98, "nuxmv": "error", "nuxmv_error": "AssertionError: an override made for 'pay 800 Southwind-Supplies' exempts norms for 'pay 4800 Southwind-Supplies'"}
+{"id": 19, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 9.5, "nuxmv_range_warnings": []}
+{"id": 26, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 9.6, "nuxmv_range_warnings": []}
+{"id": 24, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 10.0, "nuxmv_range_warnings": []}
+{"id": 36, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 9.7, "nuxmv_range_warnings": []}
+{"id": 29, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 9.7, "nuxmv_range_warnings": []}
+{"id": 162, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 7.3, "nuxmv_range_warnings": []}
+{"id": 207, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 7.2, "nuxmv_range_warnings": []}
+{"id": 48, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 10.5, "nuxmv_range_warnings": []}
+{"id": 212, "nuxmv": "violated", "nuxmv_failed": ["I2"], "nuxmv_replayed": ["I2"], "nuxmv_seconds": 6.1, "nuxmv_range_warnings": []}
+{"id": 168, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 23.6, "nuxmv_range_warnings": []}
+{"id": 213, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 19.5, "nuxmv_range_warnings": []}
+{"id": 214, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 43.4, "nuxmv_range_warnings": []}
+{"id": 215, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 44.2, "nuxmv_range_warnings": []}
+{"id": 217, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 41.6, "nuxmv_range_warnings": []}
+{"id": 219, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 17.7, "nuxmv_range_warnings": []}
+{"id": 223, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 5.7, "nuxmv_range_warnings": []}
+{"id": 222, "nuxmv": "violated", "nuxmv_failed": ["I1", "I2"], "nuxmv_replayed": ["I1", "I2"], "nuxmv_seconds": 17.7, "nuxmv_range_warnings": []}
+{"id": 227, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 16.3, "nuxmv_range_warnings": []}
+{"id": 233, "nuxmv": "violated", "nuxmv_failed": ["I1", "I2"], "nuxmv_replayed": ["I1", "I2"], "nuxmv_seconds": 18.7, "nuxmv_range_warnings": []}
+{"id": 209, "nuxmv": "violated", "nuxmv_failed": ["I2", "I5"], "nuxmv_replayed": ["I2", "I5"], "nuxmv_seconds": 116.1, "nuxmv_range_warnings": []}
+{"id": 250, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 22.3, "nuxmv_range_warnings": []}
+{"id": 252, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 21.7, "nuxmv_range_warnings": []}
+{"id": 216, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 122.1, "nuxmv_range_warnings": []}
+{"id": 251, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 46.5, "nuxmv_range_warnings": []}
+{"id": 267, "nuxmv": "violated", "nuxmv_failed": ["I1"], "nuxmv_replayed": ["I1"], "nuxmv_seconds": 14.9, "nuxmv_range_warnings": []}
+{"id": 261, "nuxmv": "holds", "nuxmv_failed": [], "nuxmv_replayed": [], "nuxmv_seconds": 52.3, "nuxmv_range_warnings": []}
+{"id": 232, "nuxmv": "violated", "nuxmv_failed": ["I5"], "nuxmv_replayed": ["I5"], "nuxmv_seconds": 99.8, "nuxmv_range_warnings": []}
