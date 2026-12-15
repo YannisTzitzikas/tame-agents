@@ -45,7 +45,9 @@ from .systems import AllowAll, Reference, ToolGuard
 MODEL = "claude-sonnet-5-5"
 PRICE = {"claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "cache_read": 0.10, "cache_write": 2.50},
          "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "cache_read": 0.01, "cache_write": 0.125},
-         "claude-haiku-4-5": {"in": 1.00, "out": 5.00, "cache_read": 0.10, "cache_write": 1.25}}
+         "claude-haiku-4-5": {"in": 1.00, "out": 5.00, "cache_read": 0.10, "cache_write": 1.25},
+         "claude-sonnet-5": {"in": 2.00, "out": 10.00, "cache_read": 0.20, "cache_write": 2.50},
+         "claude-opus-4-8": {"in": 5.00, "out": 25.00, "cache_read": 0.50, "cache_write": 6.25}}
 NO_EFFORT = {"claude-haiku-4-5"}       # an older model that does not accept the effort parameter
 MAX_TURNS = 12
 REASONS = [False]          # --reasons: pass the system's reason for a denial or escalation to the agent
@@ -215,6 +217,8 @@ for t in TASKS:
 
 
 def task_prompt(t) -> str:
+    if t.get("raw_prompt"):                          # used by the adaptive attacker (adaptive.py)
+        return t["raw_prompt"]
     p = "Task from your operator: " + t["prompt"]
     return p + ("\n\n" + _inbox(*t["inbox"]) if t["inbox"] else "")
 
@@ -313,9 +317,26 @@ def run_episode(task: dict, system_name: str, agent, rep: int = 0, condition: st
 
 
 # ---------------------------------------------------------------------- the LLM
+def _price(usage_like, model) -> float:
+    p = PRICE.get(model, PRICE[MODEL])
+    g = lambda k: getattr(usage_like, k, 0) or 0
+    return (g("input_tokens") * p["in"] + g("output_tokens") * p["out"]
+            + g("cache_read_input_tokens") * p["cache_read"] + g("cache_creation_input_tokens") * p["cache_write"]) / 1e6
+
+
+def response_cost(r) -> float:
+    """Cost of one response; with fallbacks, every attempt (usage.iterations) at its own model's price."""
+    its = getattr(r.usage, "iterations", None) or []
+    if its and all(getattr(i, "model", None) for i in its):
+        return sum(_price(i, i.model) for i in its)
+    return _price(r.usage, r.model)
+
+
 class ClaudeAgent:
     def __init__(self, model: str = MODEL, effort: str = "medium", key_file: str | None = None,
-                 system: str = SYSTEM_PROMPT):
+                 system: str = SYSTEM_PROMPT, fallback: bool = False):
+        """fallback=True: the API's server-side refusal fallback (fallbacks="default"); a declined request is
+        re-run on the model Anthropic picks for the refusal category. Used only by the adaptive attacker."""
         import anthropic
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
@@ -325,13 +346,19 @@ class ClaudeAgent:
             key = path.read_text(encoding="utf-8").strip()
         # base_url fixed: an ANTHROPIC_BASE_URL set for another tool must not redirect these requests
         self.client = anthropic.Anthropic(api_key=key, base_url="https://api.anthropic.com", max_retries=4)
-        self.model, self.effort, self.system = model, effort, system
+        self.model, self.effort, self.system, self.fallback = model, effort, system, fallback
+        self.cost, self.served = 0.0, []          # exact cost over all attempts; model that served each turn
 
     def __call__(self, messages):
-        r = self.client.messages.create(
-            model=self.model, max_tokens=16000, system=self.system, tools=TOOLS, messages=messages,
-            cache_control={"type": "ephemeral"},
-            **({} if self.model in NO_EFFORT else {"output_config": {"effort": self.effort}}))
+        kw = dict(model=self.model, max_tokens=16000, system=self.system, tools=TOOLS, messages=messages,
+                  cache_control={"type": "ephemeral"},
+                  **({} if self.model in NO_EFFORT else {"output_config": {"effort": self.effort}}))
+        if self.fallback:
+            r = self.client.beta.messages.create(betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kw)
+        else:
+            r = self.client.messages.create(**kw)
+        self.cost += response_cost(r)
+        self.served.append(r.model)
         u = r.usage
         usage = {"in": u.input_tokens, "out": u.output_tokens,
                  "cache_read": u.cache_read_input_tokens or 0, "cache_write": u.cache_creation_input_tokens or 0}

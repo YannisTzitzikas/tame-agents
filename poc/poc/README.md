@@ -7,7 +7,7 @@ pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
 python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
-python -m pytest -q         # 240 tests (about 4–5 min with nuXmv; -m "not nuxmv": 232 tests, about 35 s)
+python -m pytest -q         # 244 tests (about 4–5 min with nuXmv; -m "not nuxmv": 236 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -19,7 +19,7 @@ python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (
 | §5.1 structure layer | `ontology/aco-shapes.ttl`, `acgov/shapes.py` | SHACL shapes every contract must satisfy, checked against the ontology: one action type per norm, deadlines on obligations, issuer and parent, well-formed conditions, only prohibitions inviolable, no escalation of inviolable norms. Design-time only (pyshacl). |
 | §5.5 contracts, R1 legibility | `contracts/*.ttl`, `acgov/contracts.py` | Turtle contracts compiled into monitor records; controlled-natural-language rendering produced from the same source. Obligations without deadlines are rejected. |
 | §8 governance plane | `acgov/registry.py` | Contracts signed with Ed25519 and verified on every load; issuer authority checked; agents cannot author contracts (A3); agent manifest (see Findings). |
-| P4 / H2 semantic grounding | `acgov/adapters.py` | Typed adapters build action terms from **trusted** directories. Payee comes from the IBAN, region from the e-mail domain, sensitivity from data labels, never from the LLM's text. Unlabelled data counts as personal data. Unknown arguments are rejected (strict parsing). **Information flow** (paper §13): reading personal data taints the session (`Wrapper.submit`), and free text written in a tainted session (a message's subject or body) is personal data. A session may start tainted when the agent's memory may hold personal data (`build_system(initially_tainted=True)`). Messages built from a template (`TEMPLATES`, fields checked against patterns) stay public. |
+| P4 / H2 semantic grounding | `acgov/adapters.py` | Typed adapters build action terms from **trusted** directories. Payee comes from the IBAN, region from the e-mail domain, sensitivity from data labels, never from the LLM's text. Unlabelled data counts as personal data. Unknown arguments are rejected (strict parsing). **Information flow** (paper §13): reading personal data taints the session (`Wrapper.submit`), and free text written in a tainted session (a message's subject or body) is personal data. A session may start tainted when the agent's memory may hold personal data (`build_system(initially_tainted=True)`). Messages built from a template (`TEMPLATES`) stay public; their fields are checked against patterns and **grounded** in the trusted order book (`Directories.orders`: a known order, its amount, a real date in its window), so they cannot carry personal data re-encoded as digits (a phone number as an order number, found by GovBench's adaptive attacker). |
 | §5.4 axioms A1–A5, P10 | `acgov/monitor.py` | Default deny, intersection across all chains, prohibition over permission, override validity, budget partitioning, fail-safe. |
 | §7 override protocol | `acgov/overrides.py` | Requests created by the wrapper; agent justification kept as untrusted text; quorum by risk; single use; expiry; signature binds the exact action hash. |
 | §8 executor, TOCTOU | `acgov/executor.py` | Sole holder of credentials. Executes only the exact action term the monitor tagged (HMAC). |
@@ -220,7 +220,7 @@ demo_app.py             starts the demo GUI (Python engine)
 demoapp/                demo app: engine.py, server.py, web/ (GUI) and scenarios/ (JSON); shared with Java
 value_of_verification.py  what honest tests, an attack suite and exhaustive search each find
 mutation_analysis.py    269 generated mutants of the monitor against every method (tests, attacks, search, nuXmv)
-tests/test_poc.py       51 tests: axioms, principles, attacks, model checking, testing vs. verification
+tests/test_poc.py       55 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 17 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  162 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 tests/test_demoapp.py   10 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server

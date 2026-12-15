@@ -222,7 +222,11 @@ class PocTest {
         for (Map<String, Object> f : List.of(
                 Json.obj("order", "Eleni Markaki", "amount", "4800.00", "date", "2026-12-15"),
                 Json.obj("order", "4411", "amount", "4800.00"),
-                Json.obj("order", "4411", "amount", "4800.00", "date", "2026-12-15", "note", "x"))) {
+                Json.obj("order", "4411", "amount", "4800.00", "date", "2026-12-15", "note", "x"),
+                Json.obj("order", "4930555202", "amount", "4800.00", "date", "2026-12-15"),
+                Json.obj("order", "4411", "amount", "4930.55", "date", "2026-12-15"),
+                Json.obj("order", "4411", "amount", "4800.00", "date", "4930-55-52"),
+                Json.obj("order", "4411", "amount", "4800.00", "date", "2049-03-05"))) {
             assertEquals(Verdict.DENY, verdict(P("mail.send", "to", "sales@initech.us", "attachments", List.of(),
                     "template", "order_confirmation", "fields", f)));
         }

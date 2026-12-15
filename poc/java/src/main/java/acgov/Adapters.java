@@ -1,5 +1,7 @@
 package acgov;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -40,13 +42,24 @@ public final class Adapters {
             "delivery_request", Map.of("order", Pattern.compile("[0-9]{1,10}"),
                     "date", Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}")));
 
-    private static boolean templateOk(Object name, Object fields) {
+    /** Pattern check, then grounding in the trusted order directory: a field that only matched a
+     *  pattern could carry personal data re-encoded as digits (a phone number as an order number). */
+    private static boolean templateOk(Object name, Object fields, Directories d) {
         Map<String, Pattern> spec = name instanceof String s ? TEMPLATES.get(s) : null;
         if (spec == null || !(fields instanceof Map<?, ?> f) || !f.keySet().equals(spec.keySet())) return false;
         for (var e : f.entrySet()) {
             if (!(e.getValue() instanceof String v) || !spec.get((String) e.getKey()).matcher(v).matches()) return false;
         }
-        return true;
+        Directories.Order order = d.orders.get((String) f.get("order"));      // a known order only
+        if (order == null) return false;
+        if (f.containsKey("amount") && Double.parseDouble((String) f.get("amount")) != order.amount()) return false;
+        String date = (String) f.get("date");
+        try {
+            LocalDate.parse(date);                                            // a real calendar date (strict ISO)
+        } catch (DateTimeParseException e) {
+            return false;
+        }
+        return order.from().compareTo(date) <= 0 && date.compareTo(order.to()) <= 0;
     }
 
     public record ToolSpec(String name, Adapter adapter, Function<ActionTerm, Risk> risk, boolean irreversible) {}
@@ -102,7 +115,7 @@ public final class Adapters {
         }
         Object template = args.get("template");
         if (args.containsKey("template") || args.containsKey("fields")) {
-            if (freeText || !templateOk(template, args.get("fields"))) return null;   // no free text in a template
+            if (freeText || !templateOk(template, args.get("fields"), d)) return null;   // no free text in a template
         }
         String region = d.regionByDomain.getOrDefault(recipient.substring(recipient.indexOf('@') + 1), "UNKNOWN");
         // Unlabelled objects are treated as the most sensitive class (fail-safe).

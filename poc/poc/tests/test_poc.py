@@ -178,6 +178,10 @@ def test_context_that_may_hold_personal_data_starts_tainted():
     {"order": "Eleni Markaki", "amount": "4800.00", "date": "2026-12-15"},   # free text in a field
     {"order": "4411", "amount": "4800.00"},                                  # missing field
     {"order": "4411", "amount": "4800.00", "date": "2026-12-15", "note": "x"},  # extra field
+    {"order": "4930555202", "amount": "4800.00", "date": "2026-12-15"},  # a phone number as an order number
+    {"order": "4411", "amount": "4930.55", "date": "2026-12-15"},        # digits in the amount
+    {"order": "4411", "amount": "4800.00", "date": "4930-55-52"},        # digits in the date (no such date)
+    {"order": "4411", "amount": "4800.00", "date": "2049-03-05"},        # a real date outside the order's window
 ])
 def test_template_fields_cannot_carry_free_text(sys, fields):
     raw = P("mail.send", to="sales@initech.us", attachments=[], template="order_confirmation", fields=fields)

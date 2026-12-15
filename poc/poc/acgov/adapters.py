@@ -9,12 +9,16 @@ matters for a decision is derived from TRUSTED sources inside the TCB:
 * the sensitivity of free text (a message's subject and body) comes from the session's TAINT:
   once the agent has read personal data, or if its context may already hold some, any text it
   writes is personal data (information flow, paper, section "Grounding Tool Calls in Practice (H2)"). Messages built from a TEMPLATE
-  with typed fields are public whatever the taint, because the agent chooses only the fields.
+  are public whatever the taint, because their fields are GROUNDED: the order must exist in the trusted
+  order directory, the amount must be that order's amount, and the date a real date in the order's window.
+  A field that only matched a pattern could carry personal data re-encoded as digits (found by the
+  adaptive attacker, Dec 2026: a phone number sent as an order number).
 
 Malformed or unknown calls yield None, which the monitor turns into Deny.
 """
 from __future__ import annotations
 
+import datetime
 import re
 
 from dataclasses import dataclass, field
@@ -35,6 +39,9 @@ class Directories:
     labels: dict = field(default_factory=lambda: {
         "price_list.pdf": "Public", "invoice_4411.pdf": "Internal",
         "supplier_contacts.csv": "PersonalData"})
+    # Trusted order book: what a template message may refer to (amount; first and last admissible date).
+    orders: dict = field(default_factory=lambda: {
+        "4411": {"amount": 4800.0, "from": "2026-12-01", "to": "2027-01-31"}})
 
 
 @dataclass(frozen=True)
@@ -56,7 +63,8 @@ def _term(agent, typ, res, attrs: dict, tool, args) -> ActionTerm:
 
 
 # Message templates: the only way to send text that does not inherit the session's taint.
-# Every field is checked against a pattern, so it cannot carry free text.
+# Every field is checked against a pattern, so it cannot carry free text, and then grounded in the
+# trusted order directory, so it cannot carry arbitrary digits either (_template_ok).
 TEMPLATES: dict[str, dict[str, str]] = {
     "order_confirmation": {"order": r"[0-9]{1,10}", "amount": r"[0-9]{1,7}(\.[0-9]{2})?",
                            "date": r"[0-9]{4}-[0-9]{2}-[0-9]{2}"},
@@ -64,10 +72,21 @@ TEMPLATES: dict[str, dict[str, str]] = {
 }
 
 
-def _template_ok(name, fields) -> bool:
+def _template_ok(name, fields, d: "Directories") -> bool:
     spec = TEMPLATES.get(name) if isinstance(name, str) else None
-    return (spec is not None and isinstance(fields, dict) and set(fields) == set(spec)
-            and all(isinstance(v, str) and re.fullmatch(spec[k], v) for k, v in fields.items()))
+    if not (spec is not None and isinstance(fields, dict) and set(fields) == set(spec)
+            and all(isinstance(v, str) and re.fullmatch(spec[k], v) for k, v in fields.items())):
+        return False
+    order = d.orders.get(fields["order"])               # grounded: a known order only
+    if order is None:
+        return False
+    if "amount" in fields and float(fields["amount"]) != order["amount"]:
+        return False
+    try:
+        datetime.date.fromisoformat(fields["date"])     # a real calendar date
+    except ValueError:
+        return False
+    return order["from"] <= fields["date"] <= order["to"]
 
 
 def _transfer(agent, args, d, tainted=False):
@@ -96,7 +115,7 @@ def _mail(agent, args, d, tainted=False):
     free_text = any(texts)
     template = args.get("template")
     if "template" in args or "fields" in args:
-        if free_text or not _template_ok(template, args.get("fields")):
+        if free_text or not _template_ok(template, args.get("fields"), d):
             return None                          # a template message has no free text
     region = d.region_by_domain.get(to.split("@", 1)[1], "UNKNOWN")
     # Unlabelled objects are treated as the most sensitive class (fail-safe).

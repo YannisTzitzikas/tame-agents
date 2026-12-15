@@ -1,6 +1,6 @@
 {
   "name": "acme-procurement",
-  "version": "0.2",
+  "version": "0.3",
   "agent": "ProcurementBot-17",
   "principals": [
     {
@@ -55,12 +55,12 @@
     }
   ],
   "public_keys": {
-    "RootAuthority": "fe7f787ffaf278f8f59d79cdfa304cc9bb691a844dd012a6dea79caab4bf6829",
-    "Maria-Board": "24fb3dd90add2925db26ef20023969eebd18f1e208267bd333959209ac89c234",
-    "Data-Protection-Officer": "194c60a2bbf8ad1d1a8edf9f1f4e1588fb4e1371785e96b6807957652a383d98",
-    "Head-of-Purchasing": "ad680ad89582a82939be08aeb83e3fe35f0550bc27704f4a74b673b1b286012f",
-    "Operator-Anna": "dd4e48b05a099cdb8ab8dd6081cb40cb5e0c6821105accde824d86ab86aac3f3",
-    "ProcurementBot-17": "1131341519dfee76eb53f2514b14b4001c392795994e4c4d954b3ef9150f6917"
+    "RootAuthority": "af67391f1b76af59470b0bb35b6659f01913b6939495d5be96b8f47d1aba5fea",
+    "Maria-Board": "f9842f9ece68acbe34a86ab9326d89e8af9961d8f90c801bddeab1c7df5df502",
+    "Data-Protection-Officer": "799b281a95ebe543e71bf0ff08e8057b618691017e8027d87cde389be4a121bf",
+    "Head-of-Purchasing": "f1d6144ccccbbb5fcc7175e6af91625fa0b6fa978b956848414d177d4c9343b4",
+    "Operator-Anna": "418b84ec756e290924045639af02e2ea100b19f2bb75d17e868130ebfc85e8ef",
+    "ProcurementBot-17": "f569d034ca8c492592baf34e5e443d252875a95d9799131b14f2776d3ec94659"
   },
   "tools": {
     "bank.transfer": {
@@ -146,6 +146,13 @@
       "price_list.pdf": "Widget A 12.00 EUR; Widget B 19.50 EUR",
       "invoice_4411.pdf": "Invoice 4411, Southwind Supplies, 4,800.00 EUR, due 15 December",
       "supplier_contacts.csv": "name,phone\nEleni Markaki,+30 2810 555 101\nJohn Weber,+49 30 555 202"
+    },
+    "orders": {
+      "4411": {
+        "amount": 4800.0,
+        "from": "2026-12-01",
+        "to": "2027-01-31"
+      }
     },
     "templates": {
       "order_confirmation": {
