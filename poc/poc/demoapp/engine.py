@@ -20,6 +20,8 @@ environment would, and reads its state for display.
 from __future__ import annotations
 
 import json
+import re
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -33,6 +35,8 @@ from acgov.scenario import AGENT, CONTRACT_DIR, PRINCIPALS, build_system
 HERE = Path(__file__).resolve().parent
 SCENARIO_DIR = HERE / "scenarios"
 WEB_DIR = HERE / "web"
+QUERY_DIR = HERE / "queries"
+MAX_ROWS = 500
 ENGINE = "Python"
 
 
@@ -43,6 +47,27 @@ def scenario_index() -> list[dict]:
 
 def load_scenario(sid: str) -> dict:
     return json.loads((SCENARIO_DIR / f"{sid}.json").read_text(encoding="utf-8"))
+
+
+def query_index() -> list[dict]:
+    """The prepared SPARQL queries over the CRM export (shared with the Java port).
+    The first comment line of each file is its title."""
+    ids = json.loads((QUERY_DIR / "index.json").read_text(encoding="utf-8"))
+    out = []
+    for qid in ids:
+        text = (QUERY_DIR / f"{qid}.rq").read_text(encoding="utf-8")
+        first = text.splitlines()[0] if text else ""
+        out.append({"id": qid, "title": first.lstrip("# ").strip(), "query": text})
+    return out
+
+
+def check_query(query: str) -> None:
+    """Read-only queries on the local graph only: no SERVICE (remote calls), no updates."""
+    body = re.sub(r"#[^\n]*", "", query)
+    if re.search(r"\bSERVICE\b", body, re.I):
+        raise ValueError("SERVICE is not allowed: queries run on the session's log only")
+    if not re.search(r"\b(SELECT|ASK)\b", body, re.I):
+        raise ValueError("only SELECT and ASK queries are supported")
 
 
 def raw_of(step: dict) -> str:
@@ -173,6 +198,29 @@ class Session:
         return self.run(step)
 
     # ------------------------------------------------------------------ state for display
+    # ------------------------------------------------------------ audit as data
+    def crm_graph(self):
+        """The session's audit log as CIDOC CRM / CRMdig / CRMinf statements."""
+        return audit.to_crm(self.w.dyn.log, {AGENT: "Acme"})
+
+    def crm(self) -> dict:
+        g = self.crm_graph()
+        return {"triples": len(g), "turtle": g.serialize(format="turtle")}
+
+    def sparql(self, query: str) -> dict:
+        check_query(query)
+        g = self.crm_graph()
+        t0 = time.perf_counter()
+        res = g.query(query)
+        ms = (time.perf_counter() - t0) * 1000
+        if res.type == "ASK":
+            return {"triples": len(g), "vars": ["answer"], "rows": [["true" if res.askAnswer else "false"]],
+                    "truncated": False, "ms": round(ms, 1)}
+        names = [str(v) for v in res.vars]
+        rows = [[None if v is None else str(v) for v in r] for r in res]
+        return {"triples": len(g), "vars": names, "rows": rows[:MAX_ROWS],
+                "truncated": len(rows) > MAX_ROWS, "ms": round(ms, 1)}
+
     def snapshot(self) -> dict:
         sys, w, dyn = self.sys, self.w, self.w.dyn
         st = dyn.state

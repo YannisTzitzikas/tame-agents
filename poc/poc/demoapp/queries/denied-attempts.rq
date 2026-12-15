@@ -1,0 +1,12 @@
+# Everything the agent proposed that was denied, with the text it sent and the reason.
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX aco: <https://w3id.org/tame/aco#>
+SELECT ?decision ?proposalText ?reason
+WHERE {
+  ?decision crm:P177_assigned_property_of_type aco:verdict ;
+            crm:P141_assigned aco:Deny ;
+            crm:P140_assigned_attribute_to ?proposal ;
+            crm:P3_has_note ?reason .
+  ?proposal crm:P3_has_note ?proposalText .
+}
+ORDER BY ?decision

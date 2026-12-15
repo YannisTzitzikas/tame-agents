@@ -1,0 +1,13 @@
+# Which humans signed which approval requests, and what did the agent claim (untrusted)?
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX aco: <https://w3id.org/tame/aco#>
+SELECT ?approval ?signer ?request ?clause ?agentClaimed
+WHERE {
+  ?approval crm:P140_assigned_attribute_to ?override ;
+            crm:P14_carried_out_by ?signer .
+  ?override a aco:Override ;
+            crm:P67_refers_to ?request .
+  OPTIONAL { ?request crm:P3_has_note ?clause }
+  OPTIONAL { ?request crm:P67_refers_to ?j . ?j crm:P3_has_note ?agentClaimed }
+}
+ORDER BY ?approval

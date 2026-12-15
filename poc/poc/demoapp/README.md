@@ -13,10 +13,13 @@ Side panels show:
 - the world state (budgets, taint, suspension, obligations, effects);
 - approval requests and signatures;
 - the hash-chained audit log;
+- a SPARQL console over the audit log of the session, exported as CIDOC CRM, CRMdig and CRMinf (tab *Query (SPARQL)*): prepared questions such as "why did each effect happen, and which human signed an override for it?", or your own queries; the answer is refreshed after every step;
 - the design-time checks;
 - the principals.
 
 You can follow a scripted scenario step by step, or act yourself as the LLM, as a human approver, or as the environment.
+
+Deep links select what is shown, for presenting or recording: `#sel=8` selects the 8th history item, `#tab=contracts` (or `world`, `approvals`, `audit`, `query`, `checks`, `principals`) opens a side tab, `#tab=query&q=why-effects` runs a prepared query, `#tab=query&ttl=1` shows the CRM export, `open=1` unfolds the signed Turtle sources, and `y=300` scrolls the page.
 
 ## One GUI, two engines
 
@@ -105,7 +108,22 @@ The app is generic: a scenario is a JSON file, so you need no code. Add `scenari
 | `POST /api/approve` | `{"request": id, "approver": id}` | act as a human approver |
 | `POST /api/tick` | `{"minutes": n}` | let time pass |
 | `POST /api/suspend` | `{"operator": id}` | act as an operator |
+| `GET /api/queries` | | the prepared SPARQL queries (`queries/*.rq`, listed in `queries/index.json`; the first comment line is the title) |
+| `GET /api/crm` | | the session's audit log as CIDOC CRM Turtle, and its number of triples |
+| `POST /api/sparql` | `{"query": text}` | run a SELECT or ASK query on that export; answers `vars`, `rows` (at most 500), `ms` |
 
-Every POST answers with the new state.
+Every POST except `/api/sparql` answers with the new state. SPARQL queries are read-only and local: updates and `SERVICE` (remote calls) are refused. Python runs them with rdflib, Java with Jena ARQ; both give the same rows (the order of values inside a `GROUP_CONCAT` may differ, as SPARQL leaves it unspecified).
+
+## Querying the audit log
+
+The prepared queries are shared by both engines (`queries/`, copied onto the Java classpath by Maven). To add one, put a `.rq` file there and list its id in `queries/index.json`.
+
+| Query | Question |
+| --- | --- |
+| `why-effects` | Why did each effect happen? The norms it rests on and the humans who signed an override for it. |
+| `stopped-by-norm` | Which norms stopped the agent, and how often? |
+| `human-approvals` | Which humans signed which approval requests, and what did the agent claim (untrusted)? |
+| `denied-attempts` | Everything the agent proposed that was denied, with its text and the reason. |
+| `governance-alerts` | Alerts, violations of obligations and suspensions. |
 
 Python and Java give the same verdicts, reasons, traces, world state, approval requests and log contents. Action hashes differ, because the two libraries serialize an action slightly differently before hashing it; neither the paper nor the tests claim that those hashes agree.

@@ -36,11 +36,11 @@ the audit log). It opens http://localhost:8765/ ; Ctrl+C stops it:
 
     ..\.venv\Scripts\python.exe demo_app.py
 
-Tests, fast suite without nuXmv (236 tests, about 35 s):
+Tests, fast suite without nuXmv (238 tests, about 35 s):
 
     ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
 
-Tests, full suite with nuXmv (244 tests, about 4.5 min):
+Tests, full suite with nuXmv (246 tests, about 4.5 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q
 
@@ -83,7 +83,7 @@ legitimate tasks (B14, B17).
 -------------------------------------------------------
 
     cd poc\java
-    mvn -q test                                   # 89 tests, about 40 s
+    mvn -q test                                   # 91 tests, about 40 s
     mvn -q compile exec:java                      # demo
     mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"   # demo app (GUI), same as in Python
     mvn -q compile exec:java "-Dexec.args=--depth 5"
@@ -105,10 +105,13 @@ Expected output (no "sorry", no errors):
     'ACGov.h1_is_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 
-5. THE PAPER (folder paper)
----------------------------
+5. THE PAPER (folder papers\1-LongPaper)
+-----------------------------------------
 
-    cd paper
+The long paper (the version on arXiv) is in papers\1-LongPaper; shorter
+conference versions go in papers\2-ConferencePapers.
+
+    cd papers\1-LongPaper
     pdflatex main
     bibtex main
     pdflatex main

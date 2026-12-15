@@ -1,0 +1,14 @@
+# Which norms stopped the agent, and how often (denials and escalations per norm)?
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX crminf: <http://www.cidoc-crm.org/extensions/crminf/>
+PREFIX aco: <https://w3id.org/tame/aco#>
+SELECT ?verdict ?norm (COUNT(?decision) AS ?times)
+WHERE {
+  ?decision crm:P177_assigned_property_of_type aco:verdict ;
+            crm:P141_assigned ?verdict ;
+            crminf:J1_used_as_premise ?premise .
+  FILTER (?verdict != aco:Allow)
+  BIND (STRAFTER(STR(?premise), "belief-in-force-") AS ?norm)
+}
+GROUP BY ?verdict ?norm
+ORDER BY DESC(?times) ?norm

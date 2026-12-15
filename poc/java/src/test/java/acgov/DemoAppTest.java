@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -66,5 +67,38 @@ class DemoAppTest {
         st = app.handle("POST", "/api/reset", Json.obj("scenario", "sub-agents"));
         assertEquals("sub-agents", ((Map<String, Object>) st.get("scenario")).get("id"));
         assertEquals("Java", st.get("engine"));
+    }
+
+    // ---------------------------------------------------------------- audit as data (SPARQL)
+    @SuppressWarnings("unchecked")
+    private static List<List<String>> rows(DemoSession s, String id) {
+        String q = (String) DemoSession.queryIndex().stream().filter(x -> x.get("id").equals(id))
+                .findFirst().orElseThrow().get("query");
+        return (List<List<String>>) s.sparql(q).get("rows");
+    }
+
+    @Test
+    void auditQueriesAnswerWhoAllowedWhat() {
+        DemoSession s = new DemoSession(DemoSession.loadScenario("worked-example"));
+        s.runAll();
+        List<List<String>> why = rows(s, "why-effects");
+        assertEquals(4, why.size());
+        // exactly one payment rests on a human override, signed by the Head of Purchasing
+        assertEquals(1, why.stream().filter(r -> r.get(4).equals("Head-of-Purchasing")).count());
+        assertTrue(why.stream().allMatch(r -> r.get(2).endsWith("#Acme")), "effects are never acts of the agent");
+        List<List<String>> stopped = rows(s, "stopped-by-norm");
+        assertTrue(stopped.stream().anyMatch(r -> r.get(1).equals("N2") && r.get(0).endsWith("#Deny")));
+        assertEquals(2, rows(s, "human-approvals").size());
+        assertEquals(5, rows(s, "denied-attempts").size());
+        assertEquals(1, rows(s, "governance-alerts").size());
+    }
+
+    @Test
+    void sparqlIsReadOnlyAndLocal() {
+        DemoSession s = new DemoSession(DemoSession.loadScenario("worked-example"));
+        assertThrows(IllegalArgumentException.class,
+                () -> s.sparql("SELECT * WHERE { SERVICE <http://example.org/sparql> { ?s ?p ?o } }"));
+        assertThrows(IllegalArgumentException.class, () -> s.sparql("CLEAR ALL"));
+        assertThrows(RuntimeException.class, () -> s.sparql("DELETE WHERE { ?s ?p ?o } # SELECT"));
     }
 }

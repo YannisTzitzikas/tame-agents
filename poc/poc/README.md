@@ -7,7 +7,7 @@ pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
 python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
-python -m pytest -q         # 244 tests (about 4–5 min with nuXmv; -m "not nuxmv": 236 tests, about 35 s)
+python -m pytest -q         # 246 tests (about 4–5 min with nuXmv; -m "not nuxmv": 238 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -24,7 +24,7 @@ python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (
 | §7 override protocol | `acgov/overrides.py` | Requests created by the wrapper; agent justification kept as untrusted text; quorum by risk; single use; expiry; signature binds the exact action hash. |
 | §8 executor, TOCTOU | `acgov/executor.py` | Sole holder of credentials. Executes only the exact action term the monitor tagged (HMAC). |
 | §6.2 bounded obligations, §7.3 asymmetry | `acgov/wrapper.py` | The wrapper fulfils obligations itself; missed deadlines suspend the agent; operators suspend instantly, with no quorum. |
-| §8 audit plane, §5.6 | `acgov/audit.py` | Hash-chained log exported as CRM. Runs are D10 Software Executions carried out (P14) by the principal; decisions are E13 + I5; justifications are I4 Proposition Sets. |
+| §8 audit plane, §5.6 | `acgov/audit.py` | Hash-chained log exported as CRM. Runs are D10 Software Executions carried out (P14) by the principal; decisions are E13 + I5, motivated (P17) by any override they used; overrides refer (P67) to their approval request; justifications are I4 Proposition Sets. The demo GUI queries the export with SPARQL. |
 | §6.3 design-time checks | `acgov/checks.py` | Constitution, refinement, obligation consistency, coverage and vacuity checks. |
 | §6.1 Proposition 1 | `acgov/modelcheck.py` | Bounded explicit-state model checking of the **real** wrapper against a chaotic environment, plus random walks and mutation testing. |
 | §6.1 Proposition 1, unbounded | `acgov/smvexport.py` | Exports a finite, sound abstraction of the same closed system to nuXmv; IC3 proves I1–I6 for runs of any length. |
@@ -32,7 +32,7 @@ python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (
 ## What the model checker does
 
 At every step the environment may take any of the following actions:
-- propose any of 19 calls, benign or hostile, well-typed or malformed, including a read of personal data, a free-text message and a template message to the US;
+- propose any of 20 calls, benign or hostile, well-typed or malformed, including a read of personal data, a free-text message and a template message to the US;
 - have permissive humans approve whatever is pending;
 - forge an override, either agent-signed or signed by an unauthorized junior;
 - have a **full quorum of authorized insiders** sign an override for a denied action;
@@ -203,7 +203,7 @@ The GUI and the scenario scripts (JSON) are shared with the Java port, which ser
 
 ## Java port
 
-`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 89 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks), 3 demo app tests and 34 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
+`poc/java/` contains a Maven project with a Java 21 port of the library, the demo, the bounded model checker and the tests: 91 JUnit tests: 52 behaviour tests (the tests above and 3 conformance checks), 5 demo app tests and 34 ontology and SHACL tests. It reads the same `ontology/` and `contracts/` files and derives the same Ed25519 keys and signatures. At depth 4 it reaches the same 15,634 states and 44,775 transitions as this implementation, and it finds the same counterexample for every mutant. The nuXmv exporter is not ported. See `poc/java/README.md`.
 
 ## Layout
 
@@ -223,6 +223,6 @@ mutation_analysis.py    269 generated mutants of the monitor against every metho
 tests/test_poc.py       55 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 17 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  162 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
-tests/test_demoapp.py   10 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server
+tests/test_demoapp.py   12 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server, SPARQL over the CRM export
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/
 ```

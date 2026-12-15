@@ -39,6 +39,10 @@ public final class DemoApp {
     public synchronized Map<String, Object> handle(String method, String path, Map<String, Object> body) {
         DemoSession s = session;
         if (method.equals("GET") && path.equals("/api/state")) return s.snapshot();
+        if (method.equals("GET") && path.equals("/api/queries")) return Json.obj("queries", DemoSession.queryIndex());
+        if (method.equals("GET") && path.equals("/api/crm")) return s.crm();
+        if (method.equals("POST") && path.equals("/api/sparql"))
+            return s.sparql(String.valueOf(body.getOrDefault("query", "")));
         if (!method.equals("POST")) throw new IllegalArgumentException("unknown " + method + " " + path);
         switch (path) {
             case "/api/reset" -> {

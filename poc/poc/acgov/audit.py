@@ -73,9 +73,13 @@ def to_crm(log: list, principal_of: dict, operator: str = "Acme-Governance-Opera
             for nid in d["justified_by"]:
                 g.add((dec, CRMINF.J1_used_as_premise, ACME[f"belief-in-force-{nid.replace(':', '-')}"]))
             g.add((dec, CRM.P3_has_note, Literal(d["reason"])))
+            for oid in d.get("overrides", []):           # the human exception it rests on
+                g.add((ACME[oid], RDF.type, ACO.Override))
+                g.add((dec, CRM.P17_was_motivated_by, ACME[oid]))
         elif e["kind"] == "approval_request":
             req, just = ACME[d["request"]], ACME[f"justification-{i}"]
             g.add((req, RDF.type, CRM.E73_Information_Object))
+            g.add((req, RDF.type, ACO.ApprovalRequest))
             g.add((req, CRM.P3_has_note, Literal(d["rendering"])))
             g.add((just, RDF.type, CRMINF.I4_Proposition_Set))     # asserted, NOT believed
             g.add((just, CRM.P3_has_note, Literal("UNTRUSTED: " + d["untrusted_justification"])))
@@ -85,6 +89,8 @@ def to_crm(log: list, principal_of: dict, operator: str = "Acme-Governance-Opera
             g.add((ap, RDF.type, CRM.E13_Attribute_Assignment))
             g.add((ap, CRM.P14_carried_out_by, ACME[d["approver"]]))
             g.add((ap, CRM.P140_assigned_attribute_to, ACME[d["override"]]))
+            g.add((ACME[d["override"]], RDF.type, ACO.Override))
+            g.add((ACME[d["override"]], CRM.P67_refers_to, ACME[d["request"]]))
             g.add((ap, CRM.P141_assigned, ACO.Allow))
             g.add((ap, CRM["P4_has_time-span"], ts))
         elif e["kind"] == "effect":

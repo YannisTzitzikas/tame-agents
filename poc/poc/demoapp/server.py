@@ -11,8 +11,11 @@ answer the same JSON API:
   POST /api/approve  {"request", "approver"}   act as a human approver
   POST /api/tick     {"minutes": n}       let time pass
   POST /api/suspend  {"operator": id}     act as an operator
+  GET  /api/queries                       the prepared SPARQL queries (demoapp/queries)
+  GET  /api/crm                           the session's log as CIDOC CRM Turtle
+  POST /api/sparql   {"query": text}      run a read-only SPARQL query on that export
 
-Every POST answers with the new state. The server is for local demonstration only: it binds
+Every POST except /api/sparql answers with the new state. The server is for local demonstration only: it binds
 to localhost and holds one session.
 """
 from __future__ import annotations
@@ -21,6 +24,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from . import engine
 from .engine import WEB_DIR, Session, load_scenario, scenario_index
 
 _TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -42,6 +46,12 @@ class App:
             s = self.session
             if method == "GET" and path == "/api/state":
                 return s.snapshot()
+            if method == "GET" and path == "/api/queries":
+                return {"queries": engine.query_index()}
+            if method == "GET" and path == "/api/crm":
+                return s.crm()
+            if method == "POST" and path == "/api/sparql":
+                return s.sparql(str(body.get("query", "")))
             if method != "POST":
                 raise KeyError(path)
             if path == "/api/reset":

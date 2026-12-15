@@ -1,0 +1,10 @@
+# Alerts, violations of obligations and suspensions.
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX aco: <https://w3id.org/tame/aco#>
+SELECT ?event ?kind ?details
+WHERE {
+  ?event crm:P2_has_type ?kind ;
+         crm:P3_has_note ?details .
+  FILTER (?kind IN (aco:Alert, aco:Violation, aco:Suspension))
+}
+ORDER BY ?event

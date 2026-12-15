@@ -63,13 +63,14 @@
         <directory>../poc/contracts</directory>
         <targetPath>contracts</targetPath>
       </resource>
-      <!-- The demo app's scenario scripts and web GUI are shared with the Python engine too. -->
+      <!-- The demo app's scenario scripts, SPARQL queries and web GUI are shared with the Python engine too. -->
       <resource>
         <directory>../poc/demoapp</directory>
         <targetPath>demoapp</targetPath>
         <includes>
           <include>scenarios/*.json</include>
           <include>web/*</include>
+          <include>queries/*</include>
         </includes>
       </resource>
     </resources>

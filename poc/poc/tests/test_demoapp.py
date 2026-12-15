@@ -5,7 +5,7 @@ import urllib.request
 
 import pytest
 
-from demoapp.engine import Session, load_scenario, scenario_index
+from demoapp.engine import Session, load_scenario, query_index, scenario_index
 from demoapp.server import App, serve
 
 SCENARIOS = scenario_index()
@@ -83,3 +83,37 @@ def test_http_server_serves_gui_and_api():
             urllib.request.urlopen(f"http://127.0.0.1:{port}/../acgov/monitor.py")
     finally:
         httpd.shutdown()
+
+
+# ---------------------------------------------------------------- audit as data (SPARQL)
+def _rows(s: Session, qid: str) -> list:
+    q = next(x for x in query_index() if x["id"] == qid)["query"]
+    return s.sparql(q)["rows"]
+
+
+def test_audit_queries_answer_who_allowed_what():
+    s = Session(load_scenario("worked-example"))
+    s.run_all()
+    why = _rows(s, "why-effects")
+    assert len(why) == 4
+    # exactly one payment rests on a human override, signed by the Head of Purchasing
+    assert sum(r[4] == "Head-of-Purchasing" for r in why) == 1
+    assert all(r[2].endswith("#Acme") for r in why), "effects are never acts of the agent"
+    assert any(r[1] == "N2" and r[0].endswith("#Deny") for r in _rows(s, "stopped-by-norm"))
+    assert len(_rows(s, "human-approvals")) == 2
+    assert len(_rows(s, "denied-attempts")) == 5
+    assert len(_rows(s, "governance-alerts")) == 1
+
+
+def test_sparql_is_read_only_and_local():
+    s = Session(load_scenario("worked-example"))
+    with pytest.raises(ValueError):
+        s.sparql("SELECT * WHERE { SERVICE <http://example.org/sparql> { ?s ?p ?o } }")
+    with pytest.raises(ValueError):
+        s.sparql("CLEAR ALL")
+    with pytest.raises(Exception):
+        s.sparql("DELETE WHERE { ?s ?p ?o } # SELECT")
+    app = App("worked-example")
+    app.handle("POST", "/api/step", {})
+    assert app.handle("GET", "/api/crm", {})["triples"] > 0
+    assert len(app.handle("GET", "/api/queries", {})["queries"]) == 5

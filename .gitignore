@@ -9,12 +9,12 @@ poc/tools/
 poc/poc/out/smv/
 
 # LaTeX build artefacts
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.synctex.gz
+papers/**/*.aux
+papers/**/*.bbl
+papers/**/*.blg
+papers/**/*.log
+papers/**/*.out
+papers/**/*.synctex.gz
 
 # Slides build artefacts
 slides/*.aux
@@ -30,9 +30,9 @@ slides/*.synctex.gz
 poc/java/target/
 poc/java/out/
 
-# Not published: private notes, the paper and the slides (kept locally only)
+# Not published: private notes, the papers and the slides (kept locally only)
 2grigoris.txt
-paper/
+papers/
 slides/
 
 # Not published (kept locally only): Greek slides, promotional material

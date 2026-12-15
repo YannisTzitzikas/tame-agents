@@ -1,0 +1,25 @@
+# Why did each effect happen? The norms it rests on and the humans who signed an override for it.
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX crmdig: <http://www.cidoc-crm.org/extensions/crmdig/>
+PREFIX crminf: <http://www.cidoc-crm.org/extensions/crminf/>
+PREFIX aco: <https://w3id.org/tame/aco#>
+SELECT ?effect ?type ?onBehalfOf
+       (GROUP_CONCAT(DISTINCT ?norm; separator=", ") AS ?norms)
+       (GROUP_CONCAT(DISTINCT ?signer; separator=", ") AS ?overrideSignedBy)
+WHERE {
+  ?effect a crmdig:D10_Software_Execution ;
+          crm:P2_has_type ?type ;
+          crm:P14_carried_out_by ?onBehalfOf ;
+          crm:P17_was_motivated_by ?decision .
+  ?decision crminf:J1_used_as_premise ?premise .
+  BIND (STRAFTER(STR(?premise), "belief-in-force-") AS ?norm)
+  OPTIONAL {
+    ?decision crm:P17_was_motivated_by ?override .
+    ?override a aco:Override .
+    ?approval crm:P140_assigned_attribute_to ?override ;
+              crm:P14_carried_out_by ?human .
+  }
+  BIND (COALESCE(STRAFTER(STR(?human), "#"), "") AS ?signer)
+}
+GROUP BY ?effect ?type ?onBehalfOf
+ORDER BY ?effect

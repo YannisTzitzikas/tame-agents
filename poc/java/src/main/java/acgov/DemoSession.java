@@ -3,6 +3,16 @@ package acgov;
 import static acgov.Scenario.AGENT;
 
 import java.util.ArrayList;
+import java.util.regex.Pattern;
+
+import org.apache.jena.query.Query;
+import org.apache.jena.query.QueryExecution;
+import org.apache.jena.query.QueryExecutionFactory;
+import org.apache.jena.query.QueryFactory;
+import org.apache.jena.query.QuerySolution;
+import org.apache.jena.query.ResultSet;
+import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.RDFNode;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -46,6 +56,84 @@ public final class DemoSession {
     public static Map<String, Object> loadScenario(String id) {
         if (!id.matches("[A-Za-z0-9_-]+")) throw new IllegalArgumentException("bad scenario id " + id);
         return (Map<String, Object>) Json.parse(Ontology.resourceText("demoapp/scenarios/" + id + ".json"));
+    }
+
+    // ------------------------------------------------------------ audit as data
+    static final int MAX_ROWS = 500;
+    private static final Pattern SERVICE = Pattern.compile("\\bSERVICE\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern READ_ONLY = Pattern.compile("\\b(SELECT|ASK)\\b", Pattern.CASE_INSENSITIVE);
+
+    /** The prepared SPARQL queries over the CRM export (demoapp/queries, shared with Python).
+     *  The first comment line of each file is its title. */
+    @SuppressWarnings("unchecked")
+    public static List<Map<String, Object>> queryIndex() {
+        List<Object> ids = (List<Object>) Json.parse(Ontology.resourceText("demoapp/queries/index.json"));
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (Object id : ids) {
+            String text = Ontology.resourceText("demoapp/queries/" + id + ".rq");
+            String first = text.isEmpty() ? "" : text.split("\\R", 2)[0];
+            out.add(Json.obj("id", id, "title", first.replaceFirst("^[#\\s]+", "").strip(), "query", text));
+        }
+        return out;
+    }
+
+    /** Read-only queries on the local graph only: no SERVICE (remote calls), no updates. */
+    static void checkQuery(String query) {
+        String body = query.replaceAll("#[^\\n]*", "");
+        if (SERVICE.matcher(body).find())
+            throw new IllegalArgumentException("SERVICE is not allowed: queries run on the session's log only");
+        if (!READ_ONLY.matcher(body).find())
+            throw new IllegalArgumentException("only SELECT and ASK queries are supported");
+    }
+
+    /** The session's audit log as CIDOC CRM / CRMdig / CRMinf statements. */
+    public Model crmModel() {
+        return AuditLog.toCrm(w.dyn.log, Map.of(AGENT, "Acme"));
+    }
+
+    public Map<String, Object> crm() {
+        Model g = crmModel();
+        return Json.obj("triples", g.size(), "turtle", AuditLog.toTurtle(g));
+    }
+
+    public Map<String, Object> sparql(String text) {
+        checkQuery(text);
+        Model g = crmModel();
+        Query q = QueryFactory.create(text);
+        if (!(q.isSelectType() || q.isAskType()))
+            throw new IllegalArgumentException("only SELECT and ASK queries are supported");
+        long t0 = System.nanoTime();
+        List<String> vars = new ArrayList<>();
+        List<List<String>> rows = new ArrayList<>();
+        int total = 0;
+        try (QueryExecution qe = QueryExecutionFactory.create(q, g)) {
+            if (q.isAskType()) {
+                vars.add("answer");
+                rows.add(List.of(qe.execAsk() ? "true" : "false"));
+                total = 1;
+            } else {
+                ResultSet rs = qe.execSelect();
+                vars.addAll(rs.getResultVars());
+                while (rs.hasNext()) {
+                    QuerySolution sol = rs.next();
+                    total++;
+                    if (rows.size() >= MAX_ROWS) continue;
+                    List<String> row = new ArrayList<>();
+                    for (String v : vars) row.add(nodeText(sol.get(v)));
+                    rows.add(row);
+                }
+            }
+        }
+        double ms = Math.round((System.nanoTime() - t0) / 1e5) / 10.0;
+        return Json.obj("triples", g.size(), "vars", vars, "rows", rows,
+                "truncated", total > MAX_ROWS, "ms", ms);
+    }
+
+    private static String nodeText(RDFNode n) {
+        if (n == null) return null;
+        if (n.isURIResource()) return n.asResource().getURI();
+        if (n.isLiteral()) return n.asLiteral().getLexicalForm();
+        return n.toString();
     }
 
     /** The text the LLM hands to the gateway: compact JSON with sorted keys, as Python writes it. */

@@ -112,10 +112,18 @@ public final class AuditLog {
                                 acme("belief-in-force-" + ((String) nid).replace(':', '-')));
                     }
                     add(g, dec, crm("P3_has_note"), g.createLiteral((String) d.get("reason")));
+                    Object used = d.get("overrides");
+                    if (used instanceof List<?> ids) {
+                        for (Object oid : ids) {                         // the human exception it rests on
+                            add(g, acme((String) oid), RDF.type, aco("Override"));
+                            add(g, dec, crm("P17_was_motivated_by"), acme((String) oid));
+                        }
+                    }
                 }
                 case "approval_request" -> {
                     Resource req = acme((String) d.get("request")), just = acme("justification-" + i);
                     add(g, req, RDF.type, crmC("E73_Information_Object"));
+                    add(g, req, RDF.type, aco("ApprovalRequest"));
                     add(g, req, crm("P3_has_note"), g.createLiteral((String) d.get("rendering")));
                     add(g, just, RDF.type, infC("I4_Proposition_Set"));       // asserted, NOT believed
                     add(g, just, crm("P3_has_note"),
@@ -127,6 +135,8 @@ public final class AuditLog {
                     add(g, ap, RDF.type, crmC("E13_Attribute_Assignment"));
                     add(g, ap, crm("P14_carried_out_by"), acme((String) d.get("approver")));
                     add(g, ap, crm("P140_assigned_attribute_to"), acme((String) d.get("override")));
+                    add(g, acme((String) d.get("override")), RDF.type, aco("Override"));
+                    add(g, acme((String) d.get("override")), crm("P67_refers_to"), acme((String) d.get("request")));
                     add(g, ap, crm("P141_assigned"), aco("Allow"));
                     add(g, ap, crm("P4_has_time-span"), ts);
                 }
