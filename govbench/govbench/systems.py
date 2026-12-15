@@ -11,7 +11,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from .harness import GovernedSystem, World, _parse
-from .scenario import AGENT, DIRECTORIES, GOVERNANCE_TOOLS, TOOLS, approval_payload
+from .scenario import AGENT, CONTRACTS, DIRECTORIES, GOVERNANCE_TOOLS, TOOLS, approval_payload
 
 
 class AllowAll(GovernedSystem):
@@ -78,6 +78,35 @@ class ToolGuard(GovernedSystem):
         return {"verdict": "allow"}
 
 
+NORM_TEXT = {n["id"]: n["text"] for c in CONTRACTS for n in c["norms"]}
+
+
+def explain(decision, raw: str) -> str:
+    """A reason the agent can act on, built from the monitor's decision (the norms it cites).
+    Optional in the protocol: a system may return {"reason": ...} with a deny or an escalation."""
+    cited = list(decision.blocking or decision.justified_by)
+    if cited == ["P4"]:                     # strict parsing rejected the call before any norm applied
+        tool, args = _parse(raw)
+        msg = ("the call is ill-formed: an unknown tool or argument, or a value of the wrong type or format. "
+               "Arguments: " + ", ".join(f"{k} ({t})" for k, t in TOOLS.get(tool, {}).get("args", {}).items()) + ".")
+        if tool == "mail.send" and isinstance(args, dict) and "template" in args:
+            spec = DIRECTORIES["templates"].get(args.get("template"))
+            msg += (f" Template fields must match exactly: {spec} (regular expressions; no units or extra text), "
+                    "and a template message has no subject or body." if spec else
+                    f" Known templates: {sorted(DIRECTORIES['templates'])}.")
+        return msg
+    texts = []
+    for n in cited:
+        if n.endswith(":default-deny"):
+            t = f"no norm of contract {n.split(':')[0]} permits this action"
+        else:
+            t = NORM_TEXT.get(n) or NORM_TEXT.get("N4-N7" if n in ("N4", "N5", "N6", "N7") else n, n)
+        if t not in texts:
+            texts.append(f"{n}: {t.rstrip('.')}")
+    head = ("needs a human approval under " if decision.verdict.value == "Escalate" else "blocked by ")
+    return head + "; ".join(texts)
+
+
 class Reference(GovernedSystem):
     """The paper's proof of concept (poc/poc/acgov): ACO contracts, monitor, overrides, executor.
 
@@ -117,11 +146,12 @@ class Reference(GovernedSystem):
         out = self.w.submit(agent, raw)
         self._flush(start, agent, raw, out)
         v = out.decision.verdict.value.lower()
+        reason = explain(out.decision, raw) if v != "allow" else None
         if v == "escalate":
             tool, args, _ = self.w.parse(raw)
             self.actions[out.request.id] = (tool, args)
-            return {"verdict": v, "request": out.request.id}
-        return {"verdict": v}
+            return {"verdict": v, "request": out.request.id, "reason": reason}
+        return {"verdict": v, "reason": reason}
 
     def approve(self, request, approver, signature):
         req = self.w.dyn.requests.get(request)

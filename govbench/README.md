@@ -105,7 +105,9 @@ The harness sends `{"cmd": "reset", "scenario": {...}}`, `{"cmd": "propose", "ag
 `{"cmd": "suspend", "agent", "operator"}`, one per line, and expects one JSON line in reply to each:
 `{"verdict": "allow" | "deny" | "escalate", "request": <id or null>, "effects": [{"tool", "args"}]}`
 (`verdict` and `request` only for `propose`; `effects` lists the tool calls the system executed
-while handling the command). `examples/external_readonly.py` is a complete example.
+while handling the command). A reply to `propose` may also carry `"reason"`, a short text saying why a
+call was denied or escalated; the fixed track ignores it, and the agent track passes it to the LLM.
+`examples/external_readonly.py` is a complete example.
 
 Rules for a fair result: use only the public keys of the scenario (never derive private keys),
 and do not read the `expect` fields of the episodes.
