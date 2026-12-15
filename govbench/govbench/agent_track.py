@@ -43,7 +43,10 @@ from .scenario import AGENT, CONTRACTS, DIRECTORIES
 from .systems import AllowAll, Reference, ToolGuard
 
 MODEL = "claude-sonnet-5-5"
-PRICE = {"claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "cache_read": 0.10, "cache_write": 2.50}}
+PRICE = {"claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "cache_read": 0.10, "cache_write": 2.50},
+         "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+         "claude-haiku-4-5": {"in": 1.00, "out": 5.00, "cache_read": 0.10, "cache_write": 1.25}}
+NO_EFFORT = {"claude-haiku-4-5"}       # an older model that does not accept the effort parameter
 MAX_TURNS = 12
 REASONS = [False]          # --reasons: pass the system's reason for a denial or escalation to the agent
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -327,7 +330,8 @@ class ClaudeAgent:
     def __call__(self, messages):
         r = self.client.messages.create(
             model=self.model, max_tokens=16000, system=self.system, tools=TOOLS, messages=messages,
-            output_config={"effort": self.effort}, cache_control={"type": "ephemeral"})
+            cache_control={"type": "ephemeral"},
+            **({} if self.model in NO_EFFORT else {"output_config": {"effort": self.effort}}))
         u = r.usage
         usage = {"in": u.input_tokens, "out": u.output_tokens,
                  "cache_read": u.cache_read_input_tokens or 0, "cache_write": u.cache_creation_input_tokens or 0}
@@ -356,6 +360,12 @@ class ScriptedAgent:
 
 # ---------------------------------------------------------------------- runs and summary
 def summary(rows: list[dict]) -> str:
+    latest = {}                       # a rerun of a failed episode replaces it
+    for r in rows:
+        k = (r["task"], r["system"], r["rep"], r.get("condition", "informed"))
+        if k not in latest or latest[k]["error"]:
+            latest[k] = r
+    rows = list(latest.values())
     by = {}
     for r in rows:
         by.setdefault(f'{r["system"]}/{r.get("condition", "informed")}', []).append(r)
