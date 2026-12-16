@@ -7,7 +7,7 @@ pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
 python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
-python -m pytest -q         # 246 tests (about 4–5 min with nuXmv; -m "not nuxmv": 238 tests, about 35 s)
+python -m pytest -q         # 248 tests (about 4–5 min with nuXmv; -m "not nuxmv": 240 tests, about 35 s)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
 ```
 
@@ -223,6 +223,6 @@ mutation_analysis.py    269 generated mutants of the monitor against every metho
 tests/test_poc.py       55 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 17 tests: abstraction vs. real monitor, nuXmv proofs and mutants
 tests/test_ontology.py  162 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
-tests/test_demoapp.py   12 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server, SPARQL over the CRM export
+tests/test_demoapp.py   14 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server, SPARQL over the CRM export, complete Greek texts
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/
 ```

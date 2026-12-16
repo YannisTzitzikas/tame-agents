@@ -44,11 +44,12 @@ poc/
     demoapp/            demo app: engine.py + server.py (stdlib http.server), web/ (plain HTML/JS GUI) and
                         scenarios/*.json (scripts with expected outcomes), queries/*.rq (SPARQL over the CRM export of the log); web/, scenarios/ and queries/ are shared with
                         Java (DemoSession, DemoApp) through pom resources. Same JSON API and keys in both.
+                        The GUI is in English and Greek: web/el.json maps English texts to Greek (display only; add new texts there)
                         Monitor.trace_sink / traceSink: display-only trace for the GUI, off by default
     tests/test_poc.py   55 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
     tests/test_ontology.py   162 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL, metadata, docs/ copies)
     tests/test_smvexport.py  17 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
-    tests/test_demoapp.py    12 tests (every scenario's `expect`, trace hook changes no decision, API, HTTP, SPARQL over the CRM export)
+    tests/test_demoapp.py    14 tests (every scenario's `expect`, trace hook changes no decision, API, HTTP, SPARQL over the CRM export, Greek texts complete)
   java/                 Java 21 / Maven port (package `acgov`): library, Demo, DemoApp, ModelCheck, 91 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
   lean/                 Prop1.lean: Proposition 1 (Appendix A) machine-checked in Lean 4.36 (core only);
@@ -91,7 +92,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 246 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 248 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
@@ -99,7 +100,7 @@ py -3.14 -m venv .venv
 ..\.venv\Scripts\python.exe demo_app.py                      # demo GUI at http://localhost:8765/
 ```
 
-Expected baseline: 246 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 248 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
 Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (91 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`, `mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"` (demo GUI; the main class is the pom property `exec.mainClass`). It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java, and so does a change to the demo engine (`demoapp/engine.py` and `DemoSession.java` emit the same JSON keys). The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 

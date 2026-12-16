@@ -36,11 +36,11 @@ the audit log). It opens http://localhost:8765/ ; Ctrl+C stops it:
 
     ..\.venv\Scripts\python.exe demo_app.py
 
-Tests, fast suite without nuXmv (238 tests, about 35 s):
+Tests, fast suite without nuXmv (240 tests, about 35 s):
 
     ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
 
-Tests, full suite with nuXmv (246 tests, about 4.5 min):
+Tests, full suite with nuXmv (248 tests, about 4.5 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q
 

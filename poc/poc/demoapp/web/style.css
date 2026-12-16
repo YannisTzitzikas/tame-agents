@@ -13,6 +13,11 @@ header h1 { display: inline; font-size: 20px; margin: 0 10px 0 0; }
 .engine { margin-left: 12px; padding: 2px 8px; border-radius: 10px; background: #3b4558; font-size: 12px; }
 .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .controls label { color: #c9d1dc; }
+.lang { display: inline-flex; margin-left: 6px; }
+.lang button { padding: 5px 9px; border-radius: 0; background: #3b4558; color: #c9d1dc; border-color: #55607a; }
+.lang button:first-child { border-radius: 6px 0 0 6px; }
+.lang button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.lang button.active { background: #fff; color: #1d2330; }
 select, button, textarea { font: inherit; }
 select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; max-width: 100%; }
 button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }

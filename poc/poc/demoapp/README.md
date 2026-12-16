@@ -19,7 +19,9 @@ Side panels show:
 
 You can follow a scripted scenario step by step, or act yourself as the LLM, as a human approver, or as the environment.
 
-Deep links select what is shown, for presenting or recording: `#sel=8` selects the 8th history item, `#tab=contracts` (or `world`, `approvals`, `audit`, `query`, `checks`, `principals`) opens a side tab, `#tab=query&q=why-effects` runs a prepared query, `#tab=query&ttl=1` shows the CRM export, `open=1` unfolds the signed Turtle sources, and `y=300` scrolls the page.
+The GUI is in English and in Greek: press **EN** or **ΕΛ** at the top right. The choice is remembered in the browser; English is the default (see *Languages* below).
+
+Deep links select what is shown, for presenting or recording: `#sel=8` selects the 8th history item, `#tab=contracts` (or `world`, `approvals`, `audit`, `query`, `checks`, `principals`) opens a side tab, `#tab=query&q=why-effects` runs a prepared query, `#tab=query&ttl=1` shows the CRM export, `lang=el` or `lang=en` sets the language, `open=1` unfolds the signed Turtle sources, and `y=300` scrolls the page.
 
 ## One GUI, two engines
 
@@ -95,6 +97,14 @@ The app is generic: a scenario is a JSON file, so you need no code. Add `scenari
 | `suspend` | `operator` | an operator |
 
 `expect` is the outcome the step must have: `Allow`, `Deny`, `Escalate`, `Refused` or `Done`. The tests run every scenario on both engines and check every expectation: `tests/test_demoapp.py` in Python and `DemoAppTest` in Java. The tools, directories, contracts and principals are those of the PoC's example (`acgov/scenario.py`, `ontology/directory.ttl`, `contracts/`).
+
+## Languages
+
+Translation is for display only and lives in the GUI, so it works with both engines and changes no decision. The English text is the key: `web/el.json` maps it to Greek, for the texts of the GUI (`exact`), the scenarios (`exact`) and the sentences that the engine builds with names or numbers in them (`patterns`, regular expressions). A text without a translation is shown in English.
+
+These stay in English in both languages: the verdicts (Allow, Deny, Escalate), the JSON proposals, tool and attribute names, norm and contract identifiers, and the sentences of the contracts.
+
+When you add a scenario or change a text, add its Greek text to `web/el.json`. `tests/test_demoapp.py` fails if a text of the GUI, a scenario or a sentence of the engine (as the scenarios produce it) has no translation.
 
 ## API
 

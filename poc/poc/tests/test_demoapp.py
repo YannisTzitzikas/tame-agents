@@ -1,11 +1,13 @@
 """The demo app: the shared scenario scripts give the expected outcomes (as in Java, DemoAppTest)."""
 import json
+import re
 import threading
 import urllib.request
+from html import unescape
 
 import pytest
 
-from demoapp.engine import Session, load_scenario, query_index, scenario_index
+from demoapp.engine import WEB_DIR, Session, load_scenario, query_index, scenario_index
 from demoapp.server import App, serve
 
 SCENARIOS = scenario_index()
@@ -117,3 +119,50 @@ def test_sparql_is_read_only_and_local():
     app.handle("POST", "/api/step", {})
     assert app.handle("GET", "/api/crm", {})["triples"] > 0
     assert len(app.handle("GET", "/api/queries", {})["queries"]) == 5
+
+
+# ---------------------------------------------------------------- Greek GUI (web/el.json, display only)
+EL = json.loads((WEB_DIR / "el.json").read_text(encoding="utf-8"))
+
+
+def _greek(text: str) -> bool:
+    return text in EL["exact"] or any(re.search(p, text) for p, _ in EL["patterns"])
+
+
+def test_greek_covers_the_scenarios_and_what_the_engine_says():
+    missing = set()
+    def need(*texts):
+        missing.update(x for x in texts if x and not _greek(x))
+    for sc in SCENARIOS + [None]:
+        s = Session(sc)
+        s.run_all()
+        if sc is None:
+            s.free("propose", {"raw": '{"tool":"bank.transfer","args":{"amount":9000,"iban":"DE89SOUTH001"}}'})
+            s.free("approve", {"request": s.last_request, "approver": "Head-of-Purchasing"})
+            s.free("tick", {"minutes": 60})
+            s.free("suspend", {"operator": "Operator-Anna"})
+        snap = s.snapshot()
+        need(snap["scenario"]["title"], snap["scenario"]["description"],
+             *(st["title"] for st in snap["scenario"]["steps"]))
+        for h in s.history:
+            need(h["title"], h["explain"], h["note"], (h["decision"] or {}).get("reason"),
+                 *(r["outcome"] for r in h["trace"]))
+        need(*(r["reason"] for r in snap["rejected"]),
+             *(e["data"]["note"] for e in snap["log"]["entries"] if e["kind"] == "alert"),
+             *(x for c in snap["checks"] for x in (c["severity"], c["check"], c["message"])))
+    need(*(q["title"] for q in query_index()))
+    assert not missing, f"no Greek translation in web/el.json: {sorted(missing)}"
+
+
+def test_greek_covers_the_gui():
+    js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
+    html = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+    used = {json.loads(m) for m in re.findall(r'\bth?\(("(?:[^"\\]|\\.)*")', js)}
+    used |= {json.loads(m) for m in re.findall(r'^  \[("[^"]*"), \{ tool:', js, re.M)}     # example proposals
+    used |= set(re.findall(r'data-t(?: class="\w+")? title="([^"]*)"', html))           # tooltips
+    for tag, text in re.findall(r"<(\w+)[^>]*\bdata-t\b[^>]*>(.*?)</\1>", html + js, re.S):
+        used.add(re.sub(r"\s+", " ", unescape(text)).strip())
+    assert len(used) > 100
+    assert not (used - EL["exact"].keys()), sorted(used - EL["exact"].keys())
+    for en, el in EL["exact"].items():                  # same arguments on both sides
+        assert set(re.findall(r"\{\d\}", en)) == set(re.findall(r"\{\d\}", el)), en
