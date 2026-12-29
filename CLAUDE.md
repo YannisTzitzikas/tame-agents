@@ -49,6 +49,7 @@ poc/
     tests/test_poc.py   55 tests (axioms, principles, attacks, model checking, mutants, testing vs. verification)
     tests/test_ontology.py   162 tests (paper Tables 2-3 declared, scope notes, CRM alignment, SHACL, metadata, docs/ copies)
     tests/test_smvexport.py  17 tests (abstraction vs real monitor; nuXmv, marker `nuxmv`)
+    tests/test_symcheck.py   11 tests (symbolic check holds for all amounts; planted errors are reported)
     tests/test_demoapp.py    14 tests (every scenario's `expect`, trace hook changes no decision, API, HTTP, SPARQL over the CRM export, Greek texts complete)
   java/                 Java 21 / Maven port (package `acgov`): library, Demo, DemoApp, ModelCheck, 91 JUnit tests;
                         reads ../poc/ontology and ../poc/contracts as classpath resources (target/, out/ not in git)
@@ -70,7 +71,7 @@ Section numbers are as of Dec 2026 and shift when sections are added; the sectio
 | §5 The Core Ontology (ACO), §5.6 CRM alignment | `ontology/aco.ttl`, `acgov/ontology.py`; shapes `ontology/aco-shapes.ttl`, `acgov/shapes.py` |
 | §5.4 axioms A1–A5 (A1 default deny, contract by contract; A2 refinement by construction; A3 separation of powers, governance edits inviolably prohibited; A4 valid override, which can lift a permission's conditions or a prohibition; A5 monotone delegation / budget partitioning) | `acgov/monitor.py` |
 | §5.5 example contract (Listing 1) + controlled natural language | `contracts/c_l4_proc17.ttl` (Listing 1 shows N1–N3; the file also has N4–N7), `acgov/contracts.py` |
-| §6.1 Proposition 1 (chaotic LLM), §11.2–11.3 bounded and unbounded model checking | `acgov/modelcheck.py` (bounded), `acgov/smvexport.py` (unbounded, nuXmv) |
+| §6.1 Proposition 1 (chaotic LLM), §11.2–11.3 bounded and unbounded model checking | `acgov/modelcheck.py` (bounded), `acgov/smvexport.py` (unbounded, nuXmv), `acgov/symcheck.py` (the money abstraction, for all values) |
 | §6.3 design-time checks | `acgov/checks.py` |
 | §7 override protocol | `acgov/overrides.py` |
 | §8 security architecture (executor, TOCTOU, HMAC tags, audit plane), §9.3 manifest | `acgov/registry.py`, `acgov/executor.py`, `acgov/audit.py` |
@@ -92,7 +93,7 @@ py -3.14 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r poc\requirements.txt
 
 # from poc/poc/
-..\.venv\Scripts\python.exe -m pytest -q          # 248 tests (with nuXmv)
+..\.venv\Scripts\python.exe -m pytest -q          # 259 tests (with nuXmv)
 ..\.venv\Scripts\python.exe demo.py               # walkthrough, depth-4 model check, ~10 s
 ..\.venv\Scripts\python.exe demo.py --depth 5     # deeper check (~28k states, ~30 s+)
 ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all   # unbounded nuXmv proof of I1-I6 + mutants (~4.5 min)
@@ -100,7 +101,7 @@ py -3.14 -m venv .venv
 ..\.venv\Scripts\python.exe demo_app.py                      # demo GUI at http://localhost:8765/
 ```
 
-Expected baseline: 248 passed (about 4–5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
+Expected baseline: 259 passed (about 5 min); depth 4 gives 15,634 states, 44,775 transitions, 0 violations; every mutant is caught; nuXmv/IC3 proves I1–I6 and WF on the correct monitor, and each mutant's counterexample replays as a real violation.
 
 Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (91 tests, ~40 s), `mvn -q compile exec:java` (demo), `mvn -q compile exec:java "-Dexec.args=--depth 5"`, `mvn -q compile exec:java "-Dexec.mainClass=acgov.DemoApp"` (demo GUI; the main class is the pom property `exec.mainClass`). It must stay behaviour-identical to the Python code: same keys/signatures, and depth 4 must give the same 15,634 states / 44,775 transitions (asserted by `PocTest.stateSpaceMatchesThePythonImplementation`). A change to the Python monitor, adapters, wrapper or model checker needs the same change in Java, and so does a change to the demo engine (`demoapp/engine.py` and `DemoSession.java` emit the same JSON keys). The ACO class Override is `OverrideRecord` in Java (avoids shadowing `java.lang.Override`). `smvexport` is not ported.
 
@@ -114,6 +115,7 @@ Java port (JDK 23 + Maven 3.8 installed; from `poc/java/`): `mvn -q test` (91 te
 - `SAT` is a reserved word in SMV.
 - Adding an environment event to `modelcheck.ENV_EVENTS` makes the exporter fail loudly until it is modelled.
 - What the abstraction assumes about the monitor is checked on the real code at export time, and the export fails otherwise: the taint replay condition, and (since the Dec 2026 mutation analysis) that an override exempts nothing for another action or after a tick. Without the latter check, 5 unsafe generated mutants got a nuXmv proof.
+- `python -m acgov.symcheck` (~2 s, no nuXmv or SMT solver) runs the real `decide` and `_execute` on symbolic counters and amounts: decision table exact, updates exact, I1 for every amount > 0. It refuses (`Unsupported`) if `decide` reads other state or uses an operation on amounts that is not modelled. Override validity is not covered, so do not claim that the whole abstraction is proved sound. Not ported to Java.
 - `mutation_analysis.py` (from `poc/poc/`): 269 generated mutants of `monitor.py` against the example tests, honest scenario, attack suite, random walks, depth-4 search and nuXmv; results in `out/mutation/` (`--summary` prints the tables). Expected: 71 unsafe; nuXmv proves 134, finds 64 (all replay), refuses 60, proves none of the unsafe ones.
 
 ## Paper

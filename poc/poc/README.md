@@ -7,8 +7,9 @@ pip install -r requirements.txt
 python demo.py              # walkthrough: worked example, attacks, audit, model checking
 python demo.py --depth 5    # deeper exhaustive check (about 30 s)
 python demo_app.py          # demo app: a GUI in the browser that shows the scenarios running
-python -m pytest -q         # 248 tests (about 4–5 min with nuXmv; -m "not nuxmv": 240 tests, about 35 s)
+python -m pytest -q         # 259 tests (about 5 min with nuXmv; -m "not nuxmv": 251 tests, about 1 min)
 python -m acgov.smvexport --mutant all   # UNBOUNDED check of I1-I6 with nuXmv (about 4.5 min)
+python -m acgov.symcheck   # SYMBOLIC check: the abstraction of money is exact for all amounts (about 2 s)
 ```
 
 ## How the code maps to the paper
@@ -142,6 +143,7 @@ Mutations of the monitor and wrapper therefore reach the SMV model automatically
 
 **Checks on the abstraction itself:**
 - a test compares the exported decision table with the real monitor on more than 1,000 random concrete states, including budgets far past saturation;
+- for amounts this is also shown for ALL values: `acgov/symcheck.py` runs the real `decide` with symbolic counters, explores every branch and compares each path with the table. It also checks that the real wrapper adds exactly the proposal's amount to the counters, and that for any amount above 0 an Allow respects the daily limit and the approved payees or uses an override. It does not cover which overrides are valid (tested on real signatures) nor floating-point rounding (amounts here are multiples of 100 EUR);
 - the `WF` property proves that the tables cover every reachable situation;
 - every counterexample is **replayed on the real wrapper** and must reproduce the violation.
 
@@ -214,7 +216,7 @@ ontology/directory.ttl  trusted reference data: places (P89 falls within) and da
 ontology/w3id/         files for the w3id.org pull request (ids/tame/.htaccess, ids/tame/README.md) and how to submit it
 contracts/              L0 constitution, L2 purchasing policy, L4 agent contract, data-owner policy
 acgov/                  model, ontology, contracts, registry, adapters, monitor, overrides,
-                        executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, scenario
+                        executor, state, wrapper, audit, checks, shapes, modelcheck, smvexport, symcheck, scenario
 demo.py                 end-to-end walkthrough
 demo_app.py             starts the demo GUI (Python engine)
 demoapp/                demo app: engine.py, server.py, web/ (GUI) and scenarios/ (JSON); shared with Java
@@ -222,6 +224,7 @@ value_of_verification.py  what honest tests, an attack suite and exhaustive sear
 mutation_analysis.py    269 generated mutants of the monitor against every method (tests, attacks, search, nuXmv)
 tests/test_poc.py       55 tests: axioms, principles, attacks, model checking, testing vs. verification
 tests/test_smvexport.py 17 tests: abstraction vs. real monitor, nuXmv proofs and mutants
+tests/test_symcheck.py  11 tests: the symbolic check holds for all amounts, and planted errors are reported
 tests/test_ontology.py  162 tests: the paper's classes and relations, scope notes, CRM alignment, SHACL
 tests/test_demoapp.py   14 tests: every scenario's expected outcomes, the trace hook, the API and HTTP server, SPARQL over the CRM export, complete Greek texts
 out/                    generated: audit_log_crm.ttl, audit_log.json, demo_output.txt, smv/

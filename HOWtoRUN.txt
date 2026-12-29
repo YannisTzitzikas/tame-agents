@@ -36,11 +36,11 @@ the audit log). It opens http://localhost:8765/ ; Ctrl+C stops it:
 
     ..\.venv\Scripts\python.exe demo_app.py
 
-Tests, fast suite without nuXmv (240 tests, about 35 s):
+Tests, fast suite without nuXmv (251 tests, about 1 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q -m "not nuxmv"
 
-Tests, full suite with nuXmv (248 tests, about 4.5 min):
+Tests, full suite with nuXmv (259 tests, about 5 min):
 
     ..\.venv\Scripts\python.exe -m pytest -q
 
@@ -49,6 +49,10 @@ deliberately broken monitor (mutant); about 4.5 min, needs WSL and the
 nuXmv binary in poc\tools:
 
     ..\.venv\Scripts\python.exe -m acgov.smvexport --mutant all
+
+Symbolic check that the abstraction of money is exact for all amounts (about 2 s, no nuXmv):
+
+    ..\.venv\Scripts\python.exe -m acgov.symcheck
 
 Value of verification (how often each mutant is visible):
 
