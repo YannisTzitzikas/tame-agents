@@ -23,7 +23,7 @@ This repository accompanies the paper
 | [`poc/poc/contracts`](poc/poc/contracts) | The contracts of the running example (constitution, purchasing policy, agent contract, data-owner policy) |
 | [`poc/java`](poc/java) | A Java 21 / Maven port that behaves identically to the Python code. See [`poc/java/README.md`](poc/java/README.md). |
 | [`poc/lean`](poc/lean) | The reduction to a chaotic LLM (Proposition 1), checked in Lean 4 |
-| [`govbench`](govbench) | GovBench, a benchmark for contract-governed agents (53 episodes, 31 attacks). See [`govbench/README.md`](govbench/README.md). |
+| [`govbench`](govbench) | GovBench, a benchmark for contract-governed agents (55 episodes, 33 attacks). See [`govbench/README.md`](govbench/README.md). |
 
 ## Quick start
 
